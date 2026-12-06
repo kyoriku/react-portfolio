@@ -687,7 +687,7 @@ const ContactSection = () => {
         setFormData({ name: '', email: '', message: '' });
         setBotField('');
         setErrors({});
-      } catch (error) {
+      } catch {
         setSubmitStatus('Error sending message. Please try again.');
       } finally {
         setIsSubmitting(false);
