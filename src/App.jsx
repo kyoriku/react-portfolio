@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, Github, Linkedin, Mail, Instagram, MapPin, ExternalLink, ArrowRight, Award, GraduationCap, FileText, Send, CheckCircle, XCircle } from 'lucide-react';
+import { Menu, X, Github, Linkedin, Mail, Instagram, MapPin, ExternalLink, ArrowRight, GraduationCap, FileText, Send, CheckCircle, XCircle } from 'lucide-react';
 
 const projectsData = [
   {
@@ -759,13 +759,13 @@ const ContactSection = () => {
             name="contact"
             method="POST"
             data-netlify="true"
-            netlify-honeypot="subject"
+            data-netlify-honeypot="subject"
             className="bg-slate-800/80 border border-slate-700/50 rounded-2xl p-6 space-y-6"
           >
             <input type="hidden" name="form-name" value="contact" />
 
             <div className="sr-only">
-              <label htmlFor="subject">Don't fill this out</label>
+              <label htmlFor="subject">Don&apos;t fill this out</label>
               <input
                 type="text"
                 id="subject"
