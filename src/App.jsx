@@ -406,8 +406,16 @@ const ProjectCard = ({ project, featured, onOpen }) => (
           <span className="sr-only">about {project.title}</span>
           <ArrowRight size={14} aria-hidden="true" className="motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5" />
         </button>
-        {project.deployedLink && <TextLink href={project.deployedLink}>Live site</TextLink>}
-        {project.githubLink && <TextLink href={project.githubLink}>Source</TextLink>}
+        {project.deployedLink && (
+          <TextLink href={project.deployedLink}>
+            Live site<span className="sr-only">: {project.title}</span>
+          </TextLink>
+        )}
+        {project.githubLink && (
+          <TextLink href={project.githubLink}>
+            Source<span className="sr-only">: {project.title}</span>
+          </TextLink>
+        )}
       </div>
     </div>
   </article>
