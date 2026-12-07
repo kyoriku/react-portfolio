@@ -1,1 +1,147 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Neutral frame: white page, near-black ink, true grays. Color comes only from the project screenshots. */
+  --color-page: #ffffff;
+  --color-ink: #111111;
+  --color-ink-soft: #3d3d3d;
+  --color-ink-muted: #6b6b6b;
+  --color-rule: #e4e4e4;
+  --color-rule-strong: #8a8a8a;
+  --color-danger: #c0141b;
+  --color-success: #127a3a;
+  --color-frame: rgb(0 0 0 / 0.1);
+  --color-overlay: rgb(0 0 0 / 0.5);
+
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-dialog-in: dialog-in 200ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  /*
+    Theme: follows the system setting unless the visitor picked one with the nav toggle,
+    which sets data-theme="light" or "dark" on <html> (restored before paint by a script in index.html).
+    Screen only, so printing always uses the light values.
+  */
+  html {
+    background-color: var(--color-page);
+    color-scheme: light dark;
+  }
+
+  @media screen and (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --color-page: #0f0f0f;
+      --color-ink: #ededed;
+      --color-ink-soft: #c2c2c2;
+      --color-ink-muted: #949494;
+      --color-rule: #262626;
+      --color-rule-strong: #6b6b6b;
+      --color-danger: #ff7a7a;
+      --color-success: #5fc98f;
+      --color-frame: rgb(255 255 255 / 0.14);
+      --color-overlay: rgb(0 0 0 / 0.75);
+    }
+  }
+
+  @media screen {
+    :root[data-theme="dark"] {
+      --color-page: #0f0f0f;
+      --color-ink: #ededed;
+      --color-ink-soft: #c2c2c2;
+      --color-ink-muted: #949494;
+      --color-rule: #262626;
+      --color-rule-strong: #6b6b6b;
+      --color-danger: #ff7a7a;
+      --color-success: #5fc98f;
+      --color-frame: rgb(255 255 255 / 0.14);
+      --color-overlay: rgb(0 0 0 / 0.75);
+      color-scheme: dark;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+    }
+  }
+
+  @media print {
+    html {
+      color-scheme: light;
+    }
+  }
+
+  body {
+    font-kerning: normal;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  p, li, dd {
+    text-wrap: pretty;
+  }
+
+  /* One focus style for every interactive element */
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-ink);
+    color: var(--color-page);
+  }
+}
+
+/* Printing gives a plain document: no nav or form, link targets written out */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  html {
+    font-size: 11pt;
+  }
+
+  main a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    color: var(--color-ink-muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

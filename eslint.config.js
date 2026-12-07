@@ -18,12 +18,14 @@ export default defineConfig([
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
-      globals: globals.browser,
+      globals: { ...globals.browser, __BUILD_DATE__: 'readonly' },
     },
     settings: { react: { version: '18.2' } },
     plugins: { 'react-refresh': reactRefresh },
     rules: {
       'react/jsx-no-target-blank': 'off',
+      // PropTypes is deprecated in React; this project is plain JS without the prop-types package
+      'react/prop-types': 'off',
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },
