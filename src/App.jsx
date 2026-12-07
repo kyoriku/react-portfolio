@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Menu, X, Github, Linkedin, Mail, Instagram, MapPin, ExternalLink, ArrowRight, GraduationCap, FileText, Send, CheckCircle, XCircle } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Menu, X, ArrowRight, ArrowUpRight, FileText, Send, CheckCircle, XCircle, Sun, Moon } from 'lucide-react';
 
 const projectsData = [
   {
@@ -10,9 +10,9 @@ const projectsData = [
     keyTechnologies: ['TypeScript', 'React', 'FastAPI', 'PostgreSQL'],
     technologies: ['TypeScript', 'React', 'Vite', 'Tailwind CSS', 'TanStack Query', 'React Router', 'Python', 'FastAPI', 'Uvicorn', 'Pydantic', 'slowapi', 'httpx', 'Argon2', 'OAuth2', 'Pillow', 'boto3', 'SQLAlchemy', 'asyncpg', 'PostgreSQL', 'Redis', 'Vitest', 'Playwright', 'pytest', 'uv', 'ESLint', 'Docker', 'Railway', 'Cloudflare', 'Cloudflare R2', 'GitHub Actions', 'OpenAI', 'Resend', 'Cloudinary'],
     shortDescription: 'Stellar Blade game guide: 1,078 collectibles, 95 walkthrough pages, 2,800+ screenshots, Postgres search, edge-cached API.',
-    description: `An unofficial guide to Stellar Blade: 1,078 collectibles across 21 types, 95 walkthrough pages (main story, side quests, Bulletin Board requests, the NieR and NIKKE DLC, and fishing) and 2,800+ original PS5 screenshots, with written directions and a screenshot for every collectible. Google web search sends it about 2,000 clicks a month, and its top eight queries average positions 1.6 to 7.4 over three months. Search covers collectibles, walkthrough sections, levels and type pages and tolerates typos, collectibles filter by game cycle (NG, NG+, NG++, DLC), and progress tracking works without an account and merges into one on sign-in.
+    description: `An unofficial guide to Stellar Blade: 1,078 collectibles across 21 types, 95 walkthrough pages (main story, side quests, Bulletin Board requests, the NieR and NIKKE DLC, and fishing) and 2,800+ original PS5 screenshots, with written directions and a screenshot for every collectible. Google web search sent it almost 6,000 clicks in the last 30 days, and its top eight queries average positions 1.6 to 7.4 over three months. Search covers collectibles, walkthrough sections, levels and type pages and tolerates typos, collectibles filter by game cycle (NG, NG+, NG++, DLC), and progress tracking works without an account and merges into one on sign-in.
 
-Live since November 2025 on a FastAPI and PostgreSQL stack that replaced a MERN build once the data proved relational. It runs as one Docker service on Railway's Hobby plan behind Cloudflare Pro, with FastAPI serving both the API and the built React app, and Railway-hosted PostgreSQL and Redis that take no public connections. Content is versioned as JSON in its own repository and reaches production through a content pipeline that commits each content type in one transaction and purges only the edge URLs that changed, so API responses stay cached in Redis and at Cloudflare's edge for up to 30 days. Tested by 1,899 pytest, 222 Vitest and 192 Playwright end-to-end tests.`,
+Live since November 2025 on a FastAPI and PostgreSQL stack that replaced a MERN build once the data proved relational. It runs as one Docker service on Railway’s Hobby plan behind Cloudflare Pro, with FastAPI serving both the API and the built React app, and Railway-hosted PostgreSQL and Redis that take no public connections. Content is versioned as JSON in its own repository and reaches production through a content pipeline that commits each content type in one transaction and purges only the edge URLs that changed, so API responses stay cached in Redis and at Cloudflare’s edge for up to 30 days. Tested by 1,899 pytest, 222 Vitest and 192 Playwright end-to-end tests.`,
     highlights: [
       'Content pipeline from versioned JSON: each content type commits in one transaction, and change detection limits each Cloudflare purge to the API URLs that changed, a median 10 of about 130 across 27 deploys',
       'Every purge is recorded before COMMIT and stays owed until one succeeds; any doubt widens it to every API URL, and Redis must answer before COMMIT and is cleared after it',
@@ -20,7 +20,7 @@ Live since November 2025 on a FastAPI and PostgreSQL stack that replaced a MERN 
       'Typo-tolerant search over collectibles, walkthrough sections, levels and type pages: one ranked PostgreSQL query over stored, weighted tsvector columns and pg_trgm, plus an edit-distance fallback, checked against a 4,804-query baseline',
       'Google and Discord OAuth bind a single-use state to an HttpOnly cookie and a 10-minute Redis record against login CSRF, and link accounts only on a provider-verified email, never into an account with a password',
       'The origin answers only Cloudflare traffic, through a secret header that a Railway Edge Rule and the app both require; PostgreSQL and Redis take no public connections, and content deploys reach them over SSH tunnels',
-      "Workers stay responsive under hostile URLs and Redis stalls: the bot filter's path check is linear-time, capped at 512 characters and held by a subprocess-timeout test, and Redis connects and reads time out after 2 seconds, falling back to memory for rate limits and to PostgreSQL for cache reads",
+      "Workers stay responsive under hostile URLs and Redis stalls: the bot filter’s path check is linear-time, capped at 512 characters and held by a subprocess-timeout test, and Redis connects and reads time out after 2 seconds, falling back to memory for rate limits and to PostgreSQL for cache reads",
       'User-submitted avatar URLs are fetched once (https only, every redirect hop checked against private, loopback and metadata ranges, a 10 MB cap enforced mid-stream), so OpenAI moderates the exact bytes uploaded',
       'FastAPI splices per-route titles, descriptions and Open Graph tags into the built React shell, from one JSON file the client also imports and from database rows for walkthroughs, so link previews and non-JS crawlers get real heads without SSR',
     ],
@@ -33,7 +33,7 @@ Live since November 2025 on a FastAPI and PostgreSQL stack that replaced a MERN 
     keyTechnologies: ['TypeScript', 'React', 'FastAPI', 'PostgreSQL'],
     technologies: ['TypeScript', 'React', 'Vite', 'Tailwind CSS', 'TanStack Query', 'React Router', 'Python', 'FastAPI', 'Pydantic', 'SQLAlchemy', 'asyncpg', 'Alembic', 'PostgreSQL', 'Vitest', 'Testing Library', 'pytest', 'uv', 'Docker', 'Railway', 'Cloudflare', 'GitHub Actions', 'Sentry'],
     shortDescription: 'Daily guessing game for Clair Obscur: Expedition 33. Four modes, 400-entry roster, server-side answers, CI-gated deploys.',
-    description: `Daily guessing game for Clair Obscur: Expedition 33, live at expedition33dle.com since August 2026. Four modes (Classic, Pictos, Weapons, Bosses) compare each guess against a hidden daily answer across six to eight typed attributes with match, partial, and directional feedback, over a hand-curated 400-entry roster. The answer never leaves the server before the game ends: each day's puzzle is a pure function of the date, the roster, and a frozen seed, the daily endpoint carries no answer field, and the reveal endpoint requires server-validated proof of a win or a spent guess cap, so the answer cannot be pulled from the network tab.
+    description: `Daily guessing game for Clair Obscur: Expedition 33, live at expedition33dle.com since August 2026. Four modes (Classic, Pictos, Weapons, Bosses) compare each guess against a hidden daily answer across six to eight typed attributes with match, partial, and directional feedback, over a hand-curated 400-entry roster. The answer never leaves the server before the game ends: each day’s puzzle is a pure function of the date, the roster, and a frozen seed, the daily endpoint carries no answer field, and the reveal endpoint requires server-validated proof of a win or a spent guess cap, so the answer cannot be pulled from the network tab.
 
 Runs as a single Docker service on Railway behind Cloudflare, with deploys gated on 264 tests and a healthcheck cutover; predeploy applies Alembic migrations and a count-and-prune-guarded seed. A scheduling fingerprint asserted at import makes any change that would reshuffle past answers fail the healthcheck, holding the previous release live. Operations are part of the project: deploy failures diagnosed from container logs, WAF and rate-limit rules written from observed scanner traffic, over 60% of requests blocked or challenged at the edge, pure-ASGI security headers, injection-escaped access logging with real client IPs, and a deploy runbook with a false-signals triage table.`,
     highlights: [
@@ -45,7 +45,7 @@ Runs as a single Docker service on Railway behind Cloudflare, with deploys gated
       'CI-gated deploys: 264 tests block the release; predeploy runs Alembic migrations and a count-and-prune-guarded seed',
       'Pure-ASGI middleware for security headers and injection-escaped access logging with real client IPs via CF-Connecting-IP',
       'Four production deploy failures diagnosed from container logs and fixed in the pipeline, each named in its commit message',
-      "Long-open tabs roll over cleanly at UTC midnight: a timer plus a visibilitychange refetch remounts the game by puzzle number, re-deriving state from storage so guesses never score against the next day's answer",
+      "Long-open tabs roll over cleanly at UTC midnight: a timer plus a visibilitychange refetch remounts the game by puzzle number, re-deriving state from storage so guesses never score against the next day’s answer",
     ],
   },
   {
@@ -58,11 +58,11 @@ Runs as a single Docker service on Railway behind Cloudflare, with deploys gated
     shortDescription: 'Q&A platform for developers. Markdown editor, syntax highlighting, user auth. Redis caching cut query times by 70%.',
     description: `Developer Q&A platform where users post questions and answers with Markdown formatting and code syntax highlighting. Includes search by title, content, author, date, or comments, pagination, and user profiles with activity tracking.
 
-HTTP-only cookie authentication with Google OAuth, bcrypt password hashing, Redis-backed sessions, and input sanitization for XSS prevention. Multi-tier caching with Redis server-side and TanStack Query client-side — load tested with k6 at 50 concurrent users.`,
+HTTP-only cookie authentication with Google OAuth, bcrypt password hashing, Redis-backed sessions, and input sanitization for XSS prevention. Multi-tier caching with Redis server-side and TanStack Query client-side. Load tested with k6 at 50 concurrent users.`,
     highlights: [
       'HTTP-only cookie auth with Google OAuth',
       'Markdown support with syntax highlighting',
-      'Redis caching — 70% faster query times',
+      'Redis caching: 70% faster query times',
       'Multi-tier Redis + TanStack Query caching',
       'Search by title, content, author, date, or comments',
       'Input sanitization for XSS prevention',
@@ -77,9 +77,9 @@ HTTP-only cookie authentication with Google OAuth, bcrypt password hashing, Redi
     keyTechnologies: ['Python', 'Gmail API', 'Sheets', 'OAuth2'],
     technologies: ['Python', 'Gmail IMAP/SMTP', 'Google Sheets API', 'Google Drive API', 'OAuth2', 'BeautifulSoup4', 'JSON', 'PDF Generation', 'Excel Export'],
     shortDescription: 'Python CLI that parses work schedule emails, tracks pay periods, generates invoices with HST. Reduced invoicing time by 80%.',
-    description: `Python CLI tool that automates bi-weekly invoice generation for contract work — replacing a manual process of copying shifts, calculating hours, updating spreadsheets, and sending emails.
+    description: `Python CLI tool that automates bi-weekly invoice generation for contract work, replacing a manual process of copying shifts, calculating hours, updating spreadsheets, and sending emails.
 
-Connects to Gmail via IMAP to parse schedule emails using a dual parsing strategy — regex for the legacy format and BeautifulSoup4 for the current HTML format with automatic fallback. Extracts shifts with duplicate detection, calculates hours and HST, and generates invoices using the Google Sheets API with template copying via Google Drive. Delivers invoices via SMTP with PDF and Excel attachments.`,
+Connects to Gmail via IMAP to parse schedule emails using a dual parsing strategy: regex for the legacy format and BeautifulSoup4 for the current HTML format with automatic fallback. Extracts shifts with duplicate detection, calculates hours and HST, and generates invoices using the Google Sheets API with template copying via Google Drive. Delivers invoices via SMTP with PDF and Excel attachments.`,
     highlights: [
       'Dual parsing strategy: regex for legacy format, BeautifulSoup4 for current HTML format with automatic fallback',
       'Duplicate shift detection',
@@ -93,56 +93,30 @@ Connects to Gmail via IMAP to parse schedule emails using a dual parsing strateg
 
 const workExperienceData = [
   {
-    title: 'Systems Technician (Hardware-Software Integration)',
+    title: 'Systems Technician',
+    subtitle: 'Hardware-Software Integration',
     company: 'Instacart (Caper AI)',
     location: 'Burlington, ON',
     period: 'June 2025 – Present',
-    summary: "Bridge between field hardware and software teams for Instacart's Caper smart carts, which run on NVIDIA Jetson edge AI hardware: building Python and Bash tools for on-site operations, debugging failures across Android, Linux, and Kubernetes, and testing internal tooling on live carts before release.",
+    summary: "Bridge between field hardware and software teams for Instacart’s Caper smart carts, which run on NVIDIA Jetson edge AI hardware: building Python and Bash tools for on-site operations, debugging failures across Android, Linux, and Kubernetes, and testing internal tooling on live carts before release.",
     responsibilities: [
       "Built a Python tool that has run 1,000+ smart carts through an internal CLI pipeline in parallel, resumable batches of up to 100 instead of one half-hour run at a time. It validates each barcode scan as it happens, checks every IP against its serial with a read-only probe before anything runs, and stops after repeated failures. End-to-end tests run it against a fake CLI.",
-      "Root-caused refurbished-cart failures in the CLI pipeline, from a missing agent behind most of them to a Kubernetes deployment the pipeline deleted but never restored. Recovered affected carts with the CLI's own diagnostics in the meantime, and as fixes shipped, completion more than doubled.",
-      "Partnered with the CLI pipeline's developers through 20+ release candidates, testing on 175+ live carts and reporting defects with JSON logs and repro steps that led to 10+ fixes, each verified on hardware.",
+      "Root-caused refurbished-cart failures in the CLI pipeline, from a missing agent behind most of them to a Kubernetes deployment the pipeline deleted but never restored. Recovered affected carts with the CLI’s own diagnostics in the meantime, and as fixes shipped, completion more than doubled.",
+      "Partnered with the CLI pipeline’s developers through 20+ release candidates, testing on 175+ live carts and reporting defects with JSON logs and repro steps that led to 10+ fixes, each verified on hardware.",
       "As the only on-site technical resource since February 2026, owned 200+ field device replacements across dozens of stores end to end, stopping units marked complete from shipping while still mid-update or stuck syncing.",
       "Prepared 100+ smart carts for production deployment by running multi-device Bash scripts over ADB and SSH to install APKs, load Docker images, and configure embedded Android and Linux (NVIDIA Jetson) systems.",
       "Isolated a cart battery-reading fault to firmware rather than hardware by cross-testing batteries across carts, routing the fix to the right team.",
-      "Trained the team's first backup technician on replacement workflows to cover during an absence."
+      "Trained the team’s first backup technician on replacement workflows to cover during an absence."
     ],
     technologies: ['Python', 'Bash', 'ADB', 'SSH', 'Docker', 'Kubernetes', 'Android', 'Linux', 'NVIDIA Jetson'],
   }
 ];
 
 const skillsData = {
-  languages: [
-    { name: 'JavaScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg' },
-    { name: 'TypeScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg' },
-    { name: 'Python', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg' },
-    { name: 'HTML', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg' },
-    { name: 'CSS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg' },
-    { name: 'SQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg' }
-  ],
-  frameworks: [
-    { name: 'React', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg' },
-    { name: 'Tailwind', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg' },
-    { name: 'FastAPI', icon: 'https://fastapi.tiangolo.com/img/logo-margin/logo-teal.png' },
-    { name: 'SQLAlchemy', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/sqlalchemy/sqlalchemy-plain.svg' },
-    { name: 'Node.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg' },
-    { name: 'Express', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/express/express-original.svg' }
-  ],
-  databases: [
-    { name: 'PostgreSQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg' },
-    { name: 'MySQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg' },
-    { name: 'Redis', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redis/redis-original.svg' }
-  ],
-  tools: [
-    { name: 'Git', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg' },
-    { name: 'Docker', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg' },
-    { name: 'Kubernetes', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-plain.svg' },
-    { name: 'Cloudflare', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cloudflare/cloudflare-plain.svg' },
-    { name: 'Sentry', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/sentry/sentry-original.svg' },
-    { name: 'Linux', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg' },
-    { name: 'pytest', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pytest/pytest-plain.svg' },
-    { name: 'Vitest', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vitest/vitest-plain.svg' }
-  ]
+  languages: ['JavaScript', 'TypeScript', 'Python', 'HTML', 'CSS', 'SQL'],
+  frameworks: ['React', 'Tailwind CSS', 'FastAPI', 'SQLAlchemy', 'Node.js', 'Express'],
+  databases: ['PostgreSQL', 'MySQL', 'Redis'],
+  tools: ['Git', 'Docker', 'Kubernetes', 'Cloudflare', 'Sentry', 'Linux', 'pytest', 'Vitest']
 };
 
 const educationData = [
@@ -154,15 +128,105 @@ const certificatesData = [
 ];
 
 const scrollToSection = (sectionId) => {
-  document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById(sectionId)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
 };
 
+const externalLinkProps = (href) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {});
+
 const encode = (data) => Object.keys(data).map(key => encodeURIComponent(key) + "=" + encodeURIComponent(data[key])).join("&");
+
+const RESUME_URL = '/documents/Austin_Graham_Resume.pdf';
+
+const socialLinks = [
+  { href: 'https://github.com/kyoriku', label: 'GitHub' },
+  { href: 'https://linkedin.com/in/austinmrgraham', label: 'LinkedIn' },
+  { href: 'https://instagram.com/kyoriku.exe', label: 'Instagram' },
+  { href: 'mailto:hello@austingraham.ca', label: 'Email' }
+];
+
+const container = 'max-w-6xl mx-auto px-5 md:px-8';
+const labelGrid = 'lg:grid lg:grid-cols-[11rem_1fr] lg:gap-x-10';
+
+const primaryButton = 'inline-flex items-center justify-center gap-2 px-6 py-3 bg-ink text-page text-sm font-semibold hover:bg-ink-soft transition-colors duration-150 cursor-pointer';
+const secondaryButton = 'inline-flex items-center justify-center gap-2 px-6 py-3 border border-ink text-ink text-sm font-semibold hover:bg-ink hover:text-page transition-colors duration-150 cursor-pointer';
+const underline = 'underline decoration-rule-strong decoration-1 underline-offset-[5px] hover:decoration-ink transition-colors duration-150';
+
+const TextLink = ({ href, children, className = '' }) => (
+  <a href={href} {...externalLinkProps(href)} className={`inline-flex items-center gap-1 min-h-11 text-sm font-medium text-ink ${underline} ${className}`}>
+    {children}
+    {href.startsWith('http') && <ArrowUpRight size={14} aria-hidden="true" className="text-ink-muted" />}
+  </a>
+);
+
+const Section = ({ id, title, note, children }) => (
+  <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-16">
+    <div className={container}>
+      <div className={`border-t border-ink pt-5 pb-20 md:pb-28 ${labelGrid}`}>
+        <div className="mb-10 lg:mb-0">
+          <h2 id={`${id}-heading`} className="text-base font-semibold text-ink">{title}</h2>
+          {note && <p className="text-sm text-ink-muted">{note}</p>}
+        </div>
+        <div className="min-w-0 lg:pt-1">{children}</div>
+      </div>
+    </div>
+  </section>
+);
+
+const THEME_COLORS = { light: '#ffffff', dark: '#0f0f0f' };
+const systemPrefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+// Keep the browser UI color in step with an explicit choice, or with the system when there is none
+const syncThemeColor = () => {
+  const override = document.documentElement.dataset.theme;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    const scheme = override || (meta.media.includes('dark') ? 'dark' : 'light');
+    meta.content = THEME_COLORS[scheme];
+  });
+};
+
+const ThemeToggle = ({ className = '' }) => {
+  const [isDark, setIsDark] = useState(() => {
+    const override = document.documentElement.dataset.theme;
+    return override ? override === 'dark' : systemPrefersDark();
+  });
+
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = () => {
+      if (!document.documentElement.dataset.theme) setIsDark(query.matches);
+    };
+    query.addEventListener('change', handleChange);
+    return () => query.removeEventListener('change', handleChange);
+  }, []);
+
+  const toggle = () => {
+    const next = !isDark;
+    const root = document.documentElement;
+    // Picking what the system already uses clears the override, so the site follows the system again
+    if (next === systemPrefersDark()) {
+      delete root.dataset.theme;
+      try { localStorage.removeItem('theme'); } catch { /* storage unavailable */ }
+    } else {
+      root.dataset.theme = next ? 'dark' : 'light';
+      try { localStorage.setItem('theme', root.dataset.theme); } catch { /* storage unavailable */ }
+    }
+    syncThemeColor();
+    setIsDark(next);
+  };
+
+  return (
+    <button onClick={toggle} aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'} className={`flex items-center justify-center w-11 h-11 text-ink-muted hover:text-ink transition-colors duration-150 cursor-pointer ${className}`}>
+      {isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+    </button>
+  );
+};
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('about');
   const [isScrolled, setIsScrolled] = useState(false);
+  const navRef = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -180,50 +244,77 @@ const Navigation = () => {
         }
       }
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsMenuOpen(false);
+    };
+    const handlePointerDown = (e) => {
+      if (navRef.current && !navRef.current.contains(e.target)) setIsMenuOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [isMenuOpen]);
+
   const navItems = [
-    { id: 'about', label: 'About' },
     { id: 'projects', label: 'Projects' },
     { id: 'experience', label: 'Experience' },
     { id: 'contact', label: 'Contact' }
   ];
 
+  const solid = isScrolled || isMenuOpen;
+
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-slate-900/95 shadow-lg shadow-black/10' : 'bg-transparent'}`}>
-      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+    <nav ref={navRef} aria-label="Main" className={`print:hidden fixed top-0 left-0 right-0 z-50 border-b transition-colors duration-150 ${solid ? 'bg-page/95 backdrop-blur-md border-rule' : 'bg-transparent border-transparent'}`}>
+      <div className={container}>
         <div className="flex items-center justify-between h-16">
-          <button onClick={() => scrollToSection('about')} className="text-xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent hover:from-cyan-300 hover:to-blue-400 transition-all cursor-pointer">
+          <button onClick={() => scrollToSection('about')} className="min-h-11 font-semibold text-ink cursor-pointer">
             Austin Graham
           </button>
 
-          <div className="hidden md:flex items-center gap-1 bg-slate-800/80 border border-slate-700/50 rounded-full px-2 py-2">
-            {navItems.map((item) => (
-              <button key={item.id} onClick={() => scrollToSection(item.id)} className={`relative px-5 py-2 rounded-full text-sm font-medium transition-all cursor-pointer ${activeSection === item.id ? 'text-white' : 'text-slate-300 hover:text-white'}`}>
-                {activeSection === item.id && (
-                  <span className="absolute inset-0 bg-slate-700 rounded-full" />
-                )}
-                <span className="relative">{item.label}</span>
-              </button>
-            ))}
+          <div className="hidden md:flex items-center gap-1 text-sm font-medium">
+            {navItems.map((item) => {
+              const active = activeSection === item.id;
+              return (
+                <button key={item.id} onClick={() => scrollToSection(item.id)} aria-current={active ? 'true' : undefined} className={`px-3 py-2 transition-colors duration-150 cursor-pointer ${active ? 'text-ink underline decoration-2 underline-offset-[6px]' : 'text-ink-muted hover:text-ink'}`}>
+                  {item.label}
+                </button>
+              );
+            })}
+            <ThemeToggle className="ml-1" />
+            <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" className="ml-2 px-4 py-2 bg-ink text-page hover:bg-ink-soft transition-colors duration-150">
+              Resume
+            </a>
           </div>
 
-          <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="md:hidden p-2 text-slate-300 hover:text-cyan-400 transition-colors">
-            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          <div className="md:hidden flex items-center -mr-2">
+            <ThemeToggle />
+            <button onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label={isMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={isMenuOpen} aria-controls="mobile-menu" className="flex items-center justify-center w-11 h-11 text-ink">
+              {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
+          </div>
         </div>
       </div>
 
       {isMenuOpen && (
-        <div className="md:hidden bg-slate-900/98 border-t border-slate-800/50">
-          <div className="px-6 py-4 space-y-2">
+        <div id="mobile-menu" className="md:hidden border-t border-rule bg-page motion-safe:animate-fade-in">
+          <div className="px-5 py-2 text-lg font-medium">
             {navItems.map((item) => (
-              <button key={item.id} onClick={() => { scrollToSection(item.id); setIsMenuOpen(false); }} className={`w-full text-left px-4 py-3 rounded-xl text-base font-medium transition-all ${activeSection === item.id ? 'bg-slate-700 text-white' : 'text-slate-300 hover:bg-slate-800/50'}`}>
+              <button key={item.id} onClick={() => { scrollToSection(item.id); setIsMenuOpen(false); }} aria-current={activeSection === item.id ? 'true' : undefined} className={`block w-full py-3 border-b border-rule text-left ${activeSection === item.id ? 'text-ink underline decoration-2 underline-offset-[6px]' : 'text-ink'}`}>
                 {item.label}
               </button>
             ))}
+            <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" className="block py-3 text-ink">
+              Resume
+            </a>
           </div>
         </div>
       )}
@@ -233,226 +324,228 @@ const Navigation = () => {
 
 const HeroSection = () => {
   return (
-    <section id="about" className="min-h-screen flex items-center relative overflow-hidden bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900">
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-20"></div>
+    <section id="about" className="pt-32 pb-16 md:pt-40 md:pb-24 print:pt-0">
+      <div className={`${container} ${labelGrid}`}>
+        <div className="mb-6 lg:mb-0 lg:pt-4 text-sm text-ink-muted">
+          <p className="font-medium text-ink">Software developer</p>
+          <p>Toronto, Canada</p>
+        </div>
 
-      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 w-full relative z-10 py-20">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <div className="space-y-8">
-            <div className="space-y-6">
-              <h1 className="md:text-6xl lg:text-7xl text-5xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent leading-tight">
-                Austin Graham
-              </h1>
+        <div className="lg:grid lg:grid-cols-[1fr_22rem] lg:gap-12 lg:items-start">
+          <div>
+            <h1 className="text-[3.75rem] leading-[0.92] md:text-[5.5rem] lg:text-[5.25rem] font-bold tracking-[-0.04em] text-ink">
+              Austin Graham
+            </h1>
 
-              <p className="text-xl text-slate-300 leading-relaxed max-w-xl">
+            <div className="mt-10 space-y-8">
+              <p className="max-w-[34ch] text-xl md:text-2xl leading-snug text-ink-soft">
                 Software developer building secure, performant web applications with React, TypeScript, Python, and PostgreSQL.
               </p>
 
-              <div className="flex items-center gap-3 text-slate-300">
-                <MapPin size={20} className="text-cyan-400" />
-                <span>Toronto, ON, Canada</span>
-              </div>
-            </div>
+              <p className="text-sm text-ink-muted">TypeScript, React, Python, FastAPI, PostgreSQL</p>
 
-            <div className="flex flex-wrap gap-3">
-              {['TypeScript', 'React', 'Python', 'FastAPI', 'PostgreSQL'].map((tech) => (
-                <span key={tech} className="px-4 py-2 bg-slate-800/80 border border-slate-700 rounded-xl text-slate-300 text-sm hover:border-cyan-500/50 transition-all">
-                  {tech}
-                </span>
-              ))}
-            </div>
-
-            <div className="flex gap-4 pt-4">
-              <button onClick={() => scrollToSection('projects')} className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-cyan-500/30 transition-all cursor-pointer">
-                View projects
-              </button>
-              <button onClick={() => scrollToSection('contact')} className="px-6 py-3 bg-slate-800/80 border border-slate-700 text-white font-semibold rounded-xl hover:border-cyan-500 transition-all cursor-pointer">
-                Contact
-              </button>
-            </div>
-
-            <div className="flex gap-4">
-              {[
-                { href: 'https://github.com/kyoriku', icon: Github, label: 'GitHub' },
-                { href: 'https://linkedin.com/in/austinmrgraham', icon: Linkedin, label: 'LinkedIn' },
-                { href: 'https://instagram.com/kyoriku.exe', icon: Instagram, label: 'Instagram' },
-                { href: 'mailto:hello@austingraham.ca', icon: Mail, label: 'Email' }
-              ].map((social, idx) => (
-                <a key={idx} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label} className="p-3 bg-slate-800/80 border border-slate-700 rounded-xl text-slate-300 hover:text-cyan-400 hover:border-cyan-500 transition-all">
-                  <social.icon size={20} />
+              <div className="flex flex-wrap gap-3 print:hidden">
+                <button onClick={() => scrollToSection('projects')} className={primaryButton}>
+                  View projects
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+                <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" className={secondaryButton}>
+                  <FileText size={16} aria-hidden="true" />
+                  Resume
                 </a>
-              ))}
+              </div>
+
+              <ul className="flex flex-wrap gap-x-6">
+                {socialLinks.map((social) => (
+                  <li key={social.label}><TextLink href={social.href}>{social.label}</TextLink></li>
+                ))}
+              </ul>
             </div>
           </div>
 
-          <div className="relative hidden lg:block">
-            <div className="relative w-full aspect-square max-w-md mx-auto">
-              {/* <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-blue-600/10 rounded-3xl rotate-6"></div>
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-600/10 to-purple-600/10 rounded-3xl -rotate-6"></div> */}
-              <img src="/images/austin.webp" alt="Austin Graham" className="relative w-full h-full object-cover rounded-3xl border border-slate-700/50 shadow-2xl" loading="eager" />
-            </div>
-          </div>
+          <img src="/images/austin.webp" alt="Austin Graham" width={700} height={700} className="hidden lg:block w-full aspect-[4/5] object-cover" loading="eager" />
         </div>
       </div>
     </section>
   );
 };
 
+const Status = ({ live }) => (
+  live ? (
+    <span className="inline-flex items-center gap-1.5 text-sm text-ink-muted"><span className="w-2 h-2 rounded-full bg-success" aria-hidden="true" />Live</span>
+  ) : (
+    <span className="text-sm text-ink-muted">CLI tool</span>
+  )
+);
+
+const ProjectCard = ({ project, featured, onOpen }) => (
+  <article className={`group break-inside-avoid ${featured ? 'lg:grid lg:grid-cols-[3fr_2fr] lg:gap-10 lg:items-start' : 'flex flex-col'}`}>
+    <button onClick={onOpen} tabIndex={-1} aria-hidden="true" className="print:hidden block aspect-video overflow-hidden bg-ink outline outline-1 -outline-offset-1 outline-frame cursor-pointer">
+      <img src={project.image} alt="" width={1280} height={720} loading="lazy" className="w-full h-full object-cover object-top motion-safe:transition-opacity motion-safe:duration-150 group-hover:opacity-90" />
+    </button>
+
+    <div className={`flex flex-col gap-4 mt-5 ${featured ? 'lg:mt-0' : 'flex-1'}`}>
+      <div className="flex items-baseline justify-between gap-4">
+        <h3 className="text-2xl md:text-3xl font-semibold tracking-[-0.02em] text-ink">
+          <button onClick={onOpen} className={`text-left cursor-pointer underline decoration-transparent decoration-2 underline-offset-[6px] hover:decoration-ink transition-colors duration-150`}>
+            {project.title}
+          </button>
+        </h3>
+        <Status live={!!project.deployedLink} />
+      </div>
+
+      <p className="max-w-[60ch] text-ink-soft leading-relaxed">
+        {project.shortDescription}
+      </p>
+
+      <p className="text-sm text-ink-muted">{project.keyTechnologies.join(', ')}</p>
+
+      <div className="flex flex-wrap items-center gap-x-6 mt-auto">
+        <button onClick={onOpen} className="print:hidden inline-flex items-center gap-1.5 min-h-11 text-sm font-semibold text-ink cursor-pointer">
+          Details
+          <span className="sr-only">about {project.title}</span>
+          <ArrowRight size={14} aria-hidden="true" className="motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5" />
+        </button>
+        {project.deployedLink && <TextLink href={project.deployedLink}>Live site</TextLink>}
+        {project.githubLink && <TextLink href={project.githubLink}>Source</TextLink>}
+      </div>
+    </div>
+  </article>
+);
+
+const DialogSection = ({ title, children }) => (
+  <section className="md:grid md:grid-cols-[9rem_1fr] md:gap-x-6 pt-5 border-t border-rule">
+    <h4 className="mb-3 md:mb-0 text-sm font-semibold text-ink">{title}</h4>
+    <div className="min-w-0">{children}</div>
+  </section>
+);
+
 const ProjectsSection = () => {
   const [selectedProject, setSelectedProject] = useState(null);
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const triggerRef = useRef(null);
+
+  const openProject = (project, e) => {
+    triggerRef.current = e.currentTarget.getAttribute('aria-hidden') ? e.currentTarget.closest('article')?.querySelector('h3 button') : e.currentTarget;
+    setSelectedProject(project);
+  };
+
+  const closeProject = () => setSelectedProject(null);
 
   useEffect(() => {
-    if (selectedProject) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
+    if (!selectedProject) return;
+
+    document.body.style.overflow = 'hidden';
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedProject(null);
+        return;
+      }
+      if (e.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = dialogRef.current.querySelectorAll('a[href], button:not([disabled])');
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', handleKeyDown);
+      triggerRef.current?.focus();
     };
   }, [selectedProject]);
 
   return (
     <>
-      <section id="projects" className="min-h-screen bg-slate-950 py-24">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-          <div className="mb-16">
-            <h2 className="md:text-5xl text-4xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent mb-6">
-              Projects
-            </h2>
-            <p className="text-xl text-slate-300">
-              Source code and live demos.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {projectsData.map((project, index) => (
-              <div key={index} className="group bg-slate-800/80 border border-slate-700/50 rounded-2xl overflow-hidden hover:border-slate-600 transition-all">
-                <div className="aspect-video overflow-hidden bg-slate-700">
-                  <img src={project.image} alt={project.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                </div>
-
-                <div className="p-4 space-y-4">
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-                    {project.title}
-                  </h3>
-
-                  <p className="text-slate-300 line-clamp-4 leading-relaxed">
-                    {project.shortDescription}
-                  </p>
-
-                  <div className="flex flex-wrap gap-2">
-                    {project.keyTechnologies.map((tech, i) => (
-                      <span key={i} className="px-3 py-1 font-medium text-cyan-300 bg-slate-700/80 border border-slate-600 text-xs rounded-lg">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  <button onClick={() => setSelectedProject(project)} className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 font-medium group/btn text-sm cursor-pointer">
-                    <span>Details</span>
-                    <ArrowRight size={16} className="group-hover/btn:translate-x-1 transition-transform" />
-                  </button>
-
-                  <div className="flex gap-3 pt-4 border-t border-slate-700">
-                    {project.deployedLink ? (
-                      <a href={project.deployedLink} target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-sm font-medium rounded-lg hover:shadow-lg hover:shadow-cyan-500/30 transition-all">
-                        <ExternalLink size={14} />
-                        Live Site
-                      </a>
-                    ) : (
-                      <button disabled className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-slate-800 border border-slate-700 text-slate-600 text-sm font-medium rounded-lg cursor-not-allowed">
-                        <ExternalLink size={14} />
-                        N/A
-                      </button>
-                    )}
-                    {project.githubLink ? (
-                      <a href={project.githubLink} target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-slate-800 border border-slate-700 text-slate-300 text-sm font-medium rounded-lg hover:border-cyan-500 hover:text-cyan-400 transition-all">
-                        <Github size={14} />
-                        Source Code
-                      </a>
-                    ) : (
-                      <button disabled className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-slate-800 border border-slate-700 text-slate-600 text-sm font-medium rounded-lg cursor-not-allowed">
-                        <Github size={14} />
-                        N/A
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
+      <Section id="projects" title="Projects">
+        <div className="space-y-20">
+          {projectsData.slice(0, 2).map((project) => (
+            <ProjectCard key={project.title} project={project} featured onOpen={(e) => openProject(project, e)} />
+          ))}
+          <div className="grid md:grid-cols-2 gap-x-10 gap-y-20">
+            {projectsData.slice(2).map((project) => (
+              <ProjectCard key={project.title} project={project} onOpen={(e) => openProject(project, e)} />
             ))}
           </div>
         </div>
-      </section>
+      </Section>
 
       {selectedProject && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onClick={() => setSelectedProject(null)}>
-          <div className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-slate-800 border border-slate-700 rounded-3xl shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <button onClick={() => setSelectedProject(null)} className="sticky top-4 right-4 ml-auto flex items-center justify-center w-10 h-10 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded-xl text-white transition-all z-10 float-right mr-4 cursor-pointer">
-              <X size={20} />
-            </button>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center md:p-6 bg-overlay" onClick={closeProject}>
+          <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="project-dialog-title" className="relative w-full h-full md:h-auto md:max-h-[90vh] md:max-w-4xl overflow-y-auto bg-page motion-safe:animate-dialog-in" onClick={(e) => e.stopPropagation()}>
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-5 md:px-8 py-3 bg-page/95 backdrop-blur border-b border-rule">
+              <h3 id="project-dialog-title" className="text-2xl md:text-3xl font-semibold tracking-[-0.02em] text-ink">{selectedProject.title}</h3>
+              <button ref={closeButtonRef} onClick={closeProject} aria-label="Close project details" className="flex-shrink-0 flex items-center justify-center w-11 h-11 -mr-2 text-ink hover:bg-rule transition-colors duration-150 cursor-pointer">
+                <X size={20} aria-hidden="true" />
+              </button>
+            </div>
 
-            <div className="p-4">
-              <h3 className="text-3xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent mb-6 mt-1">{selectedProject.title}</h3>
-              <img src={selectedProject.image} alt={selectedProject.title} className="w-full h-full object-contain bg-slate-800 rounded-2xl mb-8" />
+            <div className="px-5 md:px-8 py-6 md:py-8 space-y-8">
+              <img src={selectedProject.image} alt={`${selectedProject.title} screenshot`} width={1280} height={720} className="w-full h-auto outline outline-1 -outline-offset-1 outline-frame" />
 
-              <div className="space-y-8">
-                <div>
-                  <h4 className="text-xl font-semibold text-cyan-400 mb-4">Description</h4>
-                  <div className="space-y-4 text-slate-300 leading-relaxed">
-                    {selectedProject.description.split('\n\n').map((p, i) => <p key={i}>{p}</p>)}
-                  </div>
+              {selectedProject.why && (
+                <DialogSection title="Why">
+                  <p className="max-w-[62ch] text-ink-soft leading-relaxed">{selectedProject.why}</p>
+                </DialogSection>
+              )}
+
+              <DialogSection title="Overview">
+                <div className="max-w-[62ch] space-y-4 text-ink-soft leading-relaxed">
+                  {selectedProject.description.split('\n\n').map((p, i) => <p key={i}>{p}</p>)}
                 </div>
-                <hr className="border-slate-700" />
-                {selectedProject.highlights && (
-                  <div>
-                    <h4 className="text-xl font-semibold text-cyan-400 mb-4">Features</h4>
-                    <ul className="space-y-2">
-                      {selectedProject.highlights.map((h, i) => (
-                        <li key={i} className="flex gap-3 text-slate-300">
-                          <span className="text-cyan-400">•</span>
-                          <span>{h}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                <hr className="border-slate-700" />
-                <div>
-                  <h4 className="text-xl font-semibold text-cyan-400 mb-4">Stack</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedProject.technologies.map((tech, i) => (
-                      <span key={i} className="px-4 py-2 bg-slate-700 border border-slate-600 text-cyan-400 rounded-lg text-sm">
-                        {tech}
-                      </span>
+              </DialogSection>
+
+              {selectedProject.keyDecision && (
+                <DialogSection title="Key decision">
+                  <p className="max-w-[62ch] text-ink-soft leading-relaxed">{selectedProject.keyDecision}</p>
+                </DialogSection>
+              )}
+
+              {selectedProject.highlights && (
+                <DialogSection title="Engineering">
+                  <ol className="max-w-[62ch] list-decimal pl-6 space-y-3 text-ink-soft leading-relaxed marker:text-sm marker:text-ink-muted marker:tabular-nums">
+                    {selectedProject.highlights.map((h, i) => (
+                      <li key={i} className="pl-1">{h}</li>
                     ))}
-                  </div>
-                </div>
-                <hr className="border-slate-700" />
-                <div className="flex gap-4  border-t border-slate-800">
-                  {selectedProject.deployedLink ? (
-                    <a href={selectedProject.deployedLink} target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-cyan-500/50 transition-all">
-                      <ExternalLink size={18} />
-                      Live Site
-                    </a>
-                  ) : (
-                    <button disabled className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-slate-800 border border-slate-700 text-slate-600 font-semibold rounded-xl cursor-not-allowed">
-                      <ExternalLink size={18} />
-                      N/A
-                    </button>
-                  )}
-                  {selectedProject.githubLink ? (
-                    <a href={selectedProject.githubLink} target="_blank" rel="noopener noreferrer" className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-slate-800 backdrop-blur-sm border border-slate-700 text-slate-300 font-semibold rounded-xl hover:border-cyan-500 hover:text-cyan-400 transition-all">
-                      <Github size={18} />
-                      Source Code
-                    </a>
-                  ) : (
-                    <button disabled className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-slate-800 border border-slate-700 text-slate-600 font-semibold rounded-xl cursor-not-allowed">
-                      <Github size={18} />
-                      N/A
-                    </button>
-                  )}
-                </div>
+                  </ol>
+                </DialogSection>
+              )}
+
+              {selectedProject.outcome && (
+                <DialogSection title="Outcome">
+                  <p className="max-w-[62ch] text-ink-soft leading-relaxed">{selectedProject.outcome}</p>
+                </DialogSection>
+              )}
+
+              <DialogSection title="Stack">
+                <p className="max-w-[62ch] text-ink-soft leading-relaxed">{selectedProject.technologies.join(', ')}</p>
+              </DialogSection>
+
+              <div className="flex flex-col sm:flex-row gap-3 pt-6 border-t border-rule">
+                {selectedProject.deployedLink ? (
+                  <a href={selectedProject.deployedLink} target="_blank" rel="noopener noreferrer" className={primaryButton}>
+                    Live site
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                ) : (
+                  <span className="inline-flex items-center text-sm text-ink-muted">CLI tool, no live site</span>
+                )}
+                {selectedProject.githubLink && (
+                  <a href={selectedProject.githubLink} target="_blank" rel="noopener noreferrer" className={secondaryButton}>
+                    Source code
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -462,162 +555,79 @@ const ProjectsSection = () => {
   );
 };
 
+const ReferenceRow = ({ label, children }) => (
+  <div className="grid sm:grid-cols-[8rem_1fr] gap-x-6 gap-y-1 py-4 border-t border-rule">
+    <dt className="text-sm font-medium text-ink-muted">{label}</dt>
+    <dd className="min-w-0">{children}</dd>
+  </div>
+);
+
 const ExperienceSection = () => {
-  const [imageErrors, setImageErrors] = useState({});
-
-  const handleImageError = (skillName) => {
-    setImageErrors(prev => ({ ...prev, [skillName]: true }));
-  };
-
   const skillCategories = [
     { title: 'Languages', data: skillsData.languages },
     { title: 'Frameworks', data: skillsData.frameworks },
-    { title: 'Databases', data: skillsData.databases },
+    { title: 'Data', data: skillsData.databases },
     { title: 'Tools', data: skillsData.tools }
   ];
 
   return (
-    <section id="experience" className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 py-24">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-        <div className="mb-16">
-          <h2 className="md:text-5xl text-4xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent mb-6">
-            Experience
-          </h2>
-          <p className="text-xl text-slate-300">
-            Work history and technical skills.
-          </p>
-        </div>
-
-        <div className="mb-6">
-          <div className="bg-slate-800/80 border border-slate-700/50 rounded-2xl p-6 hover:border-slate-600 transition-all">
-            <h3 className="text-lg font-semibold text-white mb-6">
-              Work
-            </h3>
-            {workExperienceData.map((job, idx) => (
-              <div key={idx} className="space-y-4">
-                <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-2">
-                  <div>
-                    <h4 className="text-xl font-bold text-white">{job.title}</h4>
-                    <p className="text-cyan-400 font-medium">{job.company} • {job.location}</p>
-                  </div>
-                  <span className="text-slate-300 text-sm md:text-base whitespace-nowrap">{job.period}</span>
-                </div>
-                {job.summary && (
-                  <p className="text-slate-200 leading-relaxed">{job.summary}</p>
-                )}
-                <ul className="space-y-2 mt-4">
-                  {job.responsibilities.map((resp, i) => (
-                    <li key={i} className="flex gap-3 text-slate-300">
-                      <span className="text-cyan-400 flex-shrink-0">•</span>
-                      <span className="leading-relaxed">{resp}</span>
-                    </li>
-                  ))}
-                </ul>
-                {job.technologies && (
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    {job.technologies.map((tech) => (
-                      <span key={tech} className="px-3 py-1 font-medium text-cyan-300 bg-slate-700/80 border border-slate-600 text-xs rounded-lg">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                )}
+    <Section id="experience" title="Experience">
+      <div className="space-y-20">
+        {workExperienceData.map((job) => (
+          <article key={job.company + job.period} className="space-y-6">
+            <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-x-6 gap-y-2">
+              <div>
+                <h3 className="text-2xl md:text-3xl font-semibold tracking-[-0.02em] text-ink">{job.title}</h3>
+                <p className="mt-1 text-ink-soft">{job.company}, {job.location}</p>
+                {job.subtitle && <p className="text-sm text-ink-muted">{job.subtitle}</p>}
               </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="mb-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {skillCategories.map((category, idx) => (
-              <div key={idx} className="bg-slate-800/80 border border-slate-700/50 rounded-2xl p-6 hover:border-slate-600 transition-all">
-                <h3 className="text-lg font-semibold text-white mb-4">
-                  {category.title}
-                </h3>
-                <div className="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-6 gap-4">
-                  {category.data.map((skill) => (
-                    <div key={skill.name} className="group flex flex-col items-center gap-2" title={skill.name}>
-                      <div className="w-14 h-14 flex items-center justify-center rounded-xl bg-slate-700/50 border border-slate-600 group-hover:border-cyan-500/50 group-hover:scale-110 transition-all">
-                        {imageErrors[skill.name] ? (
-                          <span className="text-2xl font-bold text-cyan-400">{skill.name.charAt(0)}</span>
-                        ) : (
-                          <img src={skill.icon} alt="" loading="lazy" className="w-10 h-10 object-contain" onError={() => handleImageError(skill.name)} />
-                        )}
-                      </div>
-                      <span className="text-xs text-slate-300 text-center font-medium">{skill.name}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1  gap-6 mb-6">
-          <div className="bg-slate-800/80 border border-slate-700/50 rounded-2xl p-6 hover:border-slate-600 transition-all">
-            <h3 className="text-lg font-semibold text-white mb-6">Education</h3>
-            <div className="space-y-4">
-              {educationData.map((edu) => (
-                <div key={edu.id} className="flex gap-4">
-                  <div className="flex-shrink-0 w-12 h-12 bg-cyan-500/10 border border-cyan-500/30 rounded-xl flex items-center justify-center">
-                    <GraduationCap size={24} className="text-cyan-400" />
-                  </div>
-                  <div>
-                    <h4 className="text-white font-semibold mb-1">{edu.name}</h4>
-                    <p className="text-slate-300 text-sm">{edu.issuer} • {edu.date}</p>
-                  </div>
-                </div>
+              <p className="text-sm text-ink-muted tabular-nums whitespace-nowrap">{job.period}</p>
+            </div>
+            {job.summary && (
+              <p className="max-w-[62ch] text-lg text-ink leading-relaxed">{job.summary}</p>
+            )}
+            <ul className="max-w-[62ch] list-disc pl-5 space-y-3 text-ink-soft leading-relaxed marker:text-rule-strong">
+              {job.responsibilities.map((resp, i) => (
+                <li key={i} className="pl-1">{resp}</li>
               ))}
-            </div>
-          </div>
-          {/* 
-          <div className="bg-slate-800/80 border border-slate-700/50 rounded-2xl p-6 hover:border-slate-600 transition-all">
-            <h3 className="text-lg font-semibold text-white mb-6">Certifications</h3>
-            <div className="space-y-4">
-              {certificatesData.map((cert) => (
-                <div key={cert.id} className="flex gap-4">
-                  <div className="flex-shrink-0 w-12 h-12 bg-cyan-500/10 border border-cyan-500/30 rounded-xl flex items-center justify-center">
-                    <Award size={24} className="text-cyan-400" />
-                  </div>
-                  <div className="flex-1">
-                    {cert.link ? (
-                      <a href={cert.link} target="_blank" rel="noopener noreferrer" className="group">
-                        <h4 className="text-white font-semibold mb-1 inline-flex items-center gap-2 group-hover:text-cyan-400 transition-colors">
-                          {cert.name}
-                          <ExternalLink size={14} className="group-hover:translate-x-1 transition-transform" />
-                        </h4>
-                      </a>
-                    ) : (
-                      <h4 className="text-white font-semibold mb-1">{cert.name}</h4>
-                    )}
-                    <p className="text-slate-300 text-sm">{cert.issuer} • {cert.date}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div> */}
-        </div>
+            </ul>
+            {job.technologies && <p className="text-sm text-ink-muted">{job.technologies.join(', ')}</p>}
+          </article>
+        ))}
 
-        <div className="bg-slate-800/80 border border-slate-700/50 rounded-2xl p-6 hover:border-slate-600 transition-all">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="flex-1">
-              <h3 className="text-lg font-semibold text-white mb-3">
-                Resume
-              </h3>
-              <p className="text-slate-300 leading-relaxed sm:mb-0 md:mb-4">
-                PDF with full work history and project details.
-              </p>
-            </div>
-            <a href="/documents/Austin_Graham_Resume.pdf" target="_blank" rel="noopener noreferrer" className="flex-shrink-0 inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-cyan-500/30 transition-all">
-              <FileText size={20} />
-              View Resume
-            </a>
-          </div>
+        <div>
+          <h3 className="mb-4 text-xl font-semibold tracking-[-0.01em] text-ink">Skills and education</h3>
+          <dl className="border-b border-rule">
+            {skillCategories.map((category) => (
+              <ReferenceRow key={category.title} label={category.title}>
+                <p className="text-ink">{category.data.join(', ')}</p>
+              </ReferenceRow>
+            ))}
+            {educationData.map((edu) => (
+              <ReferenceRow key={edu.id} label="Education">
+                <p className="text-ink">{edu.name}</p>
+                <p className="text-sm text-ink-muted">{edu.issuer}, <span className="tabular-nums">{edu.date}</span></p>
+              </ReferenceRow>
+            ))}
+            {/* Certifications, hidden for now. Uses certificatesData.
+            {certificatesData.map((cert) => (
+              <ReferenceRow key={cert.id} label="Certification">
+                <TextLink href={cert.link}>{cert.name}</TextLink>
+                <p className="text-sm text-ink-muted">{cert.issuer}, <span className="tabular-nums">{cert.date}</span></p>
+              </ReferenceRow>
+            ))} */}
+            <ReferenceRow label="Resume">
+              <div className="-mt-3 -mb-1"><TextLink href={RESUME_URL}>Austin_Graham_Resume.pdf</TextLink></div>
+              <p className="text-sm text-ink-muted">Full work history and project details.</p>
+            </ReferenceRow>
+          </dl>
         </div>
       </div>
-    </section>
+    </Section>
   );
 };
+
+const inputClass = 'w-full px-4 py-3 bg-page border border-rule-strong text-ink hover:border-ink-muted focus:border-ink aria-[invalid=true]:border-danger transition-colors duration-150';
 
 const ContactSection = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
@@ -629,15 +639,15 @@ const ContactSection = () => {
   const getValidationMessage = (name, value) => {
     switch (name) {
       case 'name':
-        if (!value.trim()) return { visual: 'Required' };
+        if (!value.trim()) return 'Enter your name';
         return null;
       case 'email':
-        if (!value.trim()) return { visual: 'Required' };
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return { visual: 'Invalid' };
+        if (!value.trim()) return 'Enter your email';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Enter a valid email';
         return null;
       case 'message':
-        if (!value.trim()) return { visual: 'Required' };
-        if (value.trim().length < 10) return { visual: 'Too short' };
+        if (!value.trim()) return 'Enter a message';
+        if (value.trim().length < 10) return 'At least 10 characters';
         return null;
       default:
         return null;
@@ -677,11 +687,12 @@ const ContactSection = () => {
           "subject": botField
         };
 
-        await fetch("/", {
+        const res = await fetch("/", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: encode(submitData)
         });
+        if (!res.ok) throw new Error(`Form submission failed: ${res.status}`);
 
         setSubmitStatus('Message sent!');
         setFormData({ name: '', email: '', message: '' });
@@ -695,150 +706,114 @@ const ContactSection = () => {
     }
   };
 
+  const fields = [
+    { id: 'name', label: 'Name', type: 'text', autoComplete: 'name' },
+    { id: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
+  ];
+
+  const isError = submitStatus.includes('Error');
+
   return (
-    <section id="contact" className="min-h-screen bg-slate-950 py-24">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-16 items-start">
-          <div className="space-y-8">
-            <div>
-              <h2 className="md:text-5xl text-4xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent mb-6">
-                Contact
-              </h2>
-              <p className="text-xl text-slate-300 leading-relaxed">
-                Available for work.
-              </p>
-            </div>
+    <Section id="contact" title="Contact">
+      <div className="grid lg:grid-cols-[1.1fr_1fr] gap-14 lg:gap-16 items-start">
+        <div>
+          <p className="mb-4 text-xl text-ink-soft">Available for work.</p>
+          <a href="mailto:hello@austingraham.ca" className={`inline-block text-3xl md:text-4xl font-semibold tracking-[-0.02em] text-ink break-all ${underline} decoration-2`}>
+            hello@austingraham.ca
+          </a>
 
-            <div className="space-y-6">
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-12 h-12 bg-cyan-500/10 border border-cyan-500/30 rounded-xl flex items-center justify-center">
-                  <Mail size={20} className="text-cyan-400" />
-                </div>
-                <div>
-                  <h3 className="text-white font-semibold mb-1">Email</h3>
-                  <a href="mailto:hello@austingraham.ca" className="text-slate-300 hover:text-cyan-400 transition-colors">
-                    hello@austingraham.ca
-                  </a>
-                </div>
+          <dl className="mt-10 border-b border-rule">
+            <ReferenceRow label="Location">
+              <p className="text-ink">Toronto, ON, Canada</p>
+            </ReferenceRow>
+            <ReferenceRow label="Elsewhere">
+              <div className="flex flex-wrap gap-x-5 -my-3">
+                {socialLinks.filter((s) => s.label !== 'Email').map((social) => (
+                  <TextLink key={social.label} href={social.href}>{social.label}</TextLink>
+                ))}
               </div>
+            </ReferenceRow>
+          </dl>
+        </div>
 
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-12 h-12 bg-cyan-500/10 border border-cyan-500/30 rounded-xl flex items-center justify-center">
-                  <MapPin size={20} className="text-cyan-400" />
-                </div>
-                <div>
-                  <h3 className="text-white font-semibold mb-1">Location</h3>
-                  <p className="text-slate-300">Toronto, ON, Canada</p>
-                </div>
-              </div>
+        <form
+          onSubmit={handleSubmit}
+          name="contact"
+          method="POST"
+          data-netlify="true"
+          data-netlify-honeypot="subject"
+          noValidate
+          className="print:hidden space-y-5"
+        >
+          <input type="hidden" name="form-name" value="contact" />
 
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-12 h-12 bg-cyan-500/10 border border-cyan-500/30 rounded-xl flex items-center justify-center">
-                  <Github size={20} className="text-cyan-400" />
-                </div>
-                <div>
-                  <h3 className="text-white font-semibold mb-1">Links</h3>
-                  <div className="flex gap-3 mt-2">
-                    {[
-                      { href: 'https://github.com/kyoriku', icon: Github, label: 'GitHub' },
-                      { href: 'https://linkedin.com/in/austinmrgraham', icon: Linkedin, label: 'LinkedIn' },
-                      { href: 'https://instagram.com/kyoriku.exe', icon: Instagram, label: 'Instagram' }
-                    ].map((social, idx) => (
-                      <a key={idx} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label} className="text-slate-300 hover:text-cyan-400 transition-colors">
-                        <social.icon size={20} />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div className="sr-only" aria-hidden="true">
+            <label htmlFor="subject">Don&apos;t fill this out</label>
+            <input
+              type="text"
+              id="subject"
+              name="subject"
+              value={botField}
+              onChange={(e) => setBotField(e.target.value)}
+              tabIndex={-1}
+              aria-label="Leave this field empty"
+            />
           </div>
 
-          <form
-            onSubmit={handleSubmit}
-            name="contact"
-            method="POST"
-            data-netlify="true"
-            data-netlify-honeypot="subject"
-            className="bg-slate-800/80 border border-slate-700/50 rounded-2xl p-6 space-y-6"
-          >
-            <input type="hidden" name="form-name" value="contact" />
-
-            <div className="sr-only">
-              <label htmlFor="subject">Don&apos;t fill this out</label>
-              <input
-                type="text"
-                id="subject"
-                name="subject"
-                value={botField}
-                onChange={(e) => setBotField(e.target.value)}
-                tabIndex={-1}
-                aria-label="Leave this field empty"
-              />
-            </div>
-
-            <div>
-              <div className="flex justify-between mb-2">
-                <label htmlFor="name" className="=font-medium text-slate-300">Name</label>
-                {errors.name && <span className="text-sm text-red-400">{errors.name.visual}</span>}
+          {fields.map((field) => (
+            <div key={field.id}>
+              <div className="flex justify-between gap-4 mb-2">
+                <label htmlFor={field.id} className="text-sm font-medium text-ink">{field.label}</label>
+                {errors[field.id] && <span id={`${field.id}-error`} className="text-sm text-danger">{errors[field.id]}</span>}
               </div>
-              <input type="text" id="name" name="name" value={formData.name} onChange={handleChange} required autoComplete='name' className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 focus:border-cyan-500 rounded-xl text-white placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 transition-all" />
+              <input type={field.type} id={field.id} name={field.id} value={formData[field.id]} onChange={handleChange} required aria-invalid={!!errors[field.id]} aria-describedby={errors[field.id] ? `${field.id}-error` : undefined} autoComplete={field.autoComplete} className={inputClass} />
             </div>
+          ))}
 
-            <div>
-              <div className="flex justify-between mb-2">
-                <label htmlFor="email" className="text-sm font-medium text-slate-300">Email</label>
-                {errors.email && <span className="text-sm text-red-400">{errors.email.visual}</span>}
-              </div>
-              <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} required autoComplete='email' className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 focus:border-cyan-500 rounded-xl text-white placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 transition-all" />
+          <div>
+            <div className="flex justify-between gap-4 mb-2">
+              <label htmlFor="message" className="text-sm font-medium text-ink">Message</label>
+              {errors.message && <span id="message-error" className="text-sm text-danger">{errors.message}</span>}
             </div>
+            <textarea id="message" name="message" value={formData.message} onChange={handleChange} rows={6} required aria-invalid={!!errors.message} aria-describedby={errors.message ? 'message-error' : undefined} className={`${inputClass} resize-none`} />
+          </div>
 
-            <div>
-              <div className="flex justify-between mb-2">
-                <label htmlFor="message" className="text-sm font-medium text-slate-300">Message</label>
-                {errors.message && <span className="text-sm text-red-400">{errors.message.visual}</span>}
-              </div>
-              <textarea id="message" name="message" value={formData.message} onChange={handleChange} rows={6} required className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 focus:border-cyan-500 rounded-xl text-white placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 transition-all resize-none" />
-            </div>
+          <button type="submit" disabled={isSubmitting} className={`${primaryButton} w-full disabled:opacity-50 disabled:cursor-not-allowed`}>
+            <Send size={16} aria-hidden="true" />
+            <span>{isSubmitting ? 'Sending...' : 'Send'}</span>
+          </button>
 
-            <button type="submit" disabled={isSubmitting} className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-cyan-500/30 transition-all disabled:opacity-50 cursor-pointer">
-              <Send size={18} />
-              <span>{isSubmitting ? 'Sending...' : 'Send'}</span>
-            </button>
-
+          <div role="status" aria-live="polite">
             {submitStatus && (
-              <div className={`flex items-center gap-3 p-4 rounded-xl ${submitStatus.includes('Error') ? 'bg-red-900/20 border border-red-900/50 text-red-400' : 'bg-green-900/20 border border-green-900/50 text-green-400'}`}>
-                {submitStatus.includes('Error') ? <XCircle size={20} /> : <CheckCircle size={20} />}
+              <p className={`flex items-center gap-3 p-4 border text-sm ${isError ? 'border-danger/40 text-danger' : 'border-success/40 text-success'}`}>
+                {isError ? <XCircle size={18} aria-hidden="true" /> : <CheckCircle size={18} aria-hidden="true" />}
                 <span>{submitStatus}</span>
-              </div>
+              </p>
             )}
-          </form>
-        </div>
+          </div>
+        </form>
       </div>
-    </section>
+    </Section>
   );
 };
 
+const lastUpdated = new Date(__BUILD_DATE__).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
 const Footer = () => {
   return (
-    <footer className="bg-slate-950 border-t border-slate-800/50 py-12">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="text-slate-300 text-sm">
-            © {new Date().getFullYear()} Austin Graham
+    <footer className={container}>
+      <div className={`border-t border-ink pt-5 pb-10 ${labelGrid}`}>
+        <p className="mb-4 lg:mb-0 text-sm font-semibold text-ink">Austin Graham</p>
+        <div className="flex flex-col md:flex-row md:justify-between gap-4">
+          <div className="text-sm text-ink-muted">
+            <p>© {new Date().getFullYear()}</p>
+            <p>Last updated {lastUpdated}</p>
           </div>
-          <div className="flex gap-6">
-            {[
-              { href: 'https://github.com/kyoriku', icon: Github, label: 'GitHub' },
-              { href: 'https://linkedin.com/in/austinmrgraham', icon: Linkedin, label: 'LinkedIn' },
-              { href: 'https://instagram.com/kyoriku.exe', icon: Instagram, label: 'Instagram' },
-              { href: 'mailto:hello@austingraham.ca', icon: Mail, label: 'Email' }
-            ].map((social, idx) => (
-              <a key={idx} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label} className="text-slate-300 hover:text-cyan-400 transition-colors">
-                <social.icon size={20} />
-              </a>
+          <ul className="flex flex-wrap md:flex-nowrap gap-x-5 -my-3">
+            {socialLinks.map((social) => (
+              <li key={social.label}><TextLink href={social.href}>{social.label}</TextLink></li>
             ))}
-          </div>
+          </ul>
         </div>
       </div>
     </footer>
@@ -847,12 +822,17 @@ const Footer = () => {
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-slate-950 text-white antialiased">
+    <div className="min-h-screen bg-page font-sans text-ink antialiased">
+      <a href="#main" className="print:hidden sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:bg-ink focus:text-page focus:text-sm focus:font-semibold">
+        Skip to content
+      </a>
       <Navigation />
-      <HeroSection />
-      <ProjectsSection />
-      <ExperienceSection />
-      <ContactSection />
+      <main id="main" tabIndex={-1} className="outline-none">
+        <HeroSection />
+        <ProjectsSection />
+        <ExperienceSection />
+        <ContactSection />
+      </main>
       <Footer />
     </div>
   );
