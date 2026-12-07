@@ -16,9 +16,7 @@
   <!-- SEO Meta Tags -->
   <title>Austin Graham | Software Developer</title>
   <meta name="description"
-    content="Software developer in Toronto building web applications with React, Node.js, Python, and PostgreSQL. Portfolio includes full-stack projects with performance optimization and API development." />
-  <meta name="keywords"
-    content="Software Developer, Full Stack Engineer, Web Developer, JavaScript, React, Node.js, Express, MySQL, MongoDB, Python, SQL, Toronto Developer, Web Application Development, Responsive Design, Accessible Web Design, Front-end Development, Back-end Development, API Development, Database Design, HTML5, CSS3, Agile Development, REST APIs, AWS, Sequelize, Git, DevOps, Tailwind CSS, Bootstrap, Cloud Computing, Authentication Systems, UX/UI, Performance Optimization" />
+    content="Software developer in Toronto. Projects include a game guide and a daily game, both live in production and built with React, TypeScript, FastAPI and PostgreSQL." />
   <meta name="author" content="Austin Graham" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
   <link rel="canonical" href="https://austingraham.ca" />
@@ -30,7 +28,7 @@
   <meta property="og:site_name" content="Austin Graham" />
   <meta property="og:title" content="Austin Graham - Software Developer" />
   <meta property="og:description"
-    content="Software developer in Toronto building web applications with React, Node.js, Python, and PostgreSQL. Portfolio includes full-stack projects with performance optimization and API development." />
+    content="Software developer in Toronto. Projects include a game guide and a daily game, both live in production and built with React, TypeScript, FastAPI and PostgreSQL." />
   <meta property="og:image" content="https://austingraham.ca/screenshots/about.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -40,18 +38,24 @@
   <meta property="twitter:url" content="https://austingraham.ca" />
   <meta property="twitter:title" content="Austin Graham - Software Developer" />
   <meta property="twitter:description"
-    content="Software developer in Toronto building web applications with React, Node.js, Python, and PostgreSQL. Portfolio includes full-stack projects with performance optimization and API development." />
+    content="Software developer in Toronto. Projects include a game guide and a daily game, both live in production and built with React, TypeScript, FastAPI and PostgreSQL." />
   <meta property="twitter:image" content="https://austingraham.ca/screenshots/about.png" />
 
   <!-- Miscellaneous -->
-  <meta name="theme-color" content="#0a192f" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
+  <!-- Restore a saved light/dark choice before first paint (see ThemeToggle in src/App.jsx) -->
+  <script>
+    try {
+      var theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') {
+        document.documentElement.dataset.theme = theme;
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = theme === 'dark' ? '#0f0f0f' : '#ffffff'; });
+      }
+    } catch (e) {}
+  </script>
   <meta name="geo.region" content="CA-ON" />
   <meta name="geo.placename" content="Toronto" />
-
-  <!-- Preconnect for Performance -->
-  <link rel="preconnect" href="https://github.com" />
-  <link rel="preconnect" href="https://linkedin.com" />
-  <!-- <link rel="preload" as="image" href="/images/background.webp" type="image/webp"> -->
 
   <script type="application/ld+json">
     {
@@ -60,10 +64,6 @@
       "name": "Austin Graham",
       "url": "https://austingraham.ca",
       "jobTitle": "Software Developer",
-      "worksFor": {
-        "@type": "Organization",
-        "name": "Freelance"
-      },
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Toronto",
@@ -75,41 +75,24 @@
         "https://linkedin.com/in/austinmrgraham"
       ],
       "knowsAbout": [
-        "Software Developement",
         "Full Stack Development",
-        "Web Application Architecture",
-        "API Design",
-        "Authentication Systems",
-        "Database Architecture",
-        "JavaScript (ES6+)",
+        "TypeScript",
+        "JavaScript",
         "React",
-        "Node.js",
-        "Express.js",
-        "HTML5",
-        "CSS3",
-        "Bootstrap",
         "Tailwind CSS",
         "Python",
-        "SQL",
-        "NoSQL",
-        "MySQL",
-        "PostgreSQL",
         "FastAPI",
-        "TypeScript",
-        "Docker",
-        "MongoDB",
+        "SQLAlchemy",
+        "Node.js",
+        "Express",
+        "PostgreSQL",
+        "MySQL",
         "Redis",
+        "Docker",
+        "Cloudflare",
+        "GitHub Actions",
         "REST APIs",
-        "AWS Cloud Services",
-        "Git",
-        "CI/CD",
-        "DevOps",
-        "Database Design",
-        "Web Accessibility (WCAG)",
-        "Agile Development",
-        "Software Architecture",
-        "Computer Science",
-        "Data Structures & Algorithms"
+        "Web Accessibility"
       ],
       "image": {
         "@type": "ImageObject",
@@ -117,7 +100,7 @@
         "width": "1200",
         "height": "630"
       },
-      "description": "Software Developer based in Toronto, specializing in full stack web development with React, Node.js, and efficient database architecture.",
+      "description": "Software developer in Toronto building web applications and tools with React, TypeScript, Python, FastAPI and PostgreSQL.",
       "contactPoint": {
         "@type": "ContactPoint",
         "contactType": "Email",
@@ -134,38 +117,59 @@
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Collection",
-      "name": "Austin Graham's Software Development Portfolio",
-      "description": "Collection of full-stack web applications",
+      "@type": "ItemList",
+      "name": "Austin Graham's software projects",
       "itemListElement": [
         {
-          "@type": "SoftwareSourceCode",
-          "name": "Stellar Blade Guide",
-          "description": "Gaming guide with 800+ collectibles. React/TypeScript frontend, Python/FastAPI backend, PostgreSQL database with multi-tier Redis caching.",
-          "programmingLanguage": ["TypeScript", "React", "Python", "FastAPI", "PostgreSQL", "Redis"],
-          "codeRepository": "https://github.com/kyoriku/stellar-blade-guide",
-          "url": "https://stellarbladeguide.com",
-          "image": "https://austingraham.ca/images/stellarbladeguide.webp",
-          "position": 1
+          "@type": "ListItem",
+          "position": 1,
+          "item": {
+            "@type": "SoftwareSourceCode",
+            "name": "Stellar Blade Guide",
+            "description": "Unofficial Stellar Blade guide with 1,078 collectibles and 95 walkthrough pages. React and TypeScript frontend, FastAPI and PostgreSQL backend, cached in Redis and at Cloudflare's edge.",
+            "programmingLanguage": ["TypeScript", "Python"],
+            "codeRepository": "https://github.com/kyoriku/stellar-blade-guide",
+            "url": "https://stellarbladeguide.com",
+            "image": "https://austingraham.ca/images/stellarbladeguide.webp"
+          }
         },
         {
-          "@type": "SoftwareSourceCode",
-          "name": "Invoice Automation",
-          "description": "Python CLI that parses work schedule emails, tracks pay periods, and generates invoices via Google Sheets API.",
-          "programmingLanguage": ["Python", "Gmail API", "Google Sheets API"],
-          "codeRepository": "https://github.com/kyoriku/invoice-automation",
-          "image": "https://austingraham.ca/images/invoice-automation.webp",
-          "position": 2
+          "@type": "ListItem",
+          "position": 2,
+          "item": {
+            "@type": "SoftwareSourceCode",
+            "name": "Expedition 33dle",
+            "description": "Daily guessing game for Clair Obscur: Expedition 33 with four modes and answers kept on the server. React and TypeScript frontend, FastAPI and PostgreSQL backend.",
+            "programmingLanguage": ["TypeScript", "Python"],
+            "codeRepository": "https://github.com/kyoriku/expedition-33dle",
+            "url": "https://expedition33dle.com",
+            "image": "https://austingraham.ca/images/expedition33dle.webp"
+          }
         },
         {
-          "@type": "SoftwareSourceCode",
-          "name": "StackNova",
-          "description": "Q&A platform for developers with Markdown support, syntax highlighting, and Redis caching.",
-          "programmingLanguage": ["JavaScript", "React", "Node.js", "Express", "MySQL", "Redis"],
-          "codeRepository": "https://github.com/kyoriku/stacknova",
-          "url": "https://stacknova.ca",
-          "image": "https://austingraham.ca/images/stacknova.webp",
-          "position": 3
+          "@type": "ListItem",
+          "position": 3,
+          "item": {
+            "@type": "SoftwareSourceCode",
+            "name": "StackNova",
+            "description": "Q&A platform for developers with Markdown support, syntax highlighting and Redis caching.",
+            "programmingLanguage": ["JavaScript"],
+            "codeRepository": "https://github.com/kyoriku/stacknova",
+            "url": "https://stacknova.ca",
+            "image": "https://austingraham.ca/images/stacknova.webp"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": "SoftwareSourceCode",
+            "name": "Invoice Automation",
+            "description": "Python CLI that parses work schedule emails, tracks pay periods and generates invoices with the Google Sheets API.",
+            "programmingLanguage": ["Python"],
+            "codeRepository": "https://github.com/kyoriku/invoice-automation",
+            "image": "https://austingraham.ca/images/invoice-automation.webp"
+          }
         }
       ]
     }
