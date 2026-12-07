@@ -17,7 +17,6 @@ Personal portfolio built with React showcasing web development projects.
 
 ## Table of Contents
 - [Technical Details](#technical-details)
-- [Screenshots](#screenshots)
 - [Installation](#installation)
 - [License](#license)
 - [Questions](#questions)
@@ -29,33 +28,27 @@ Personal portfolio built with React showcasing web development projects.
 - Vite for build tooling
 - Tailwind CSS for styling
 - Lucide React for icons
+- Self-hosted Schibsted Grotesk via Fontsource
 
 **Features**
 - Single-page application with smooth scroll navigation
 - Mobile-responsive with hamburger menu
 - Contact form with validation and honeypot spam prevention
 - Project showcase with modals and tech stack display
+- Light and dark themes that follow the system setting, with a toggle
+- Print stylesheet
 - SEO optimized with structured data
 
 **Accessibility**
 - ARIA labels for screen readers
-- Keyboard navigation support
+- Keyboard navigation support, including a focus-trapped project dialog
+- Respects reduced-motion preferences
 - Form autocomplete attributes
 - 100/100 Lighthouse accessibility score
 
 **Security**
 - Content Security Policy headers
 - Honeypot spam prevention in contact form
-
-## Screenshots
-<details>
-<summary><b>View More Screenshots</b></summary>
-
-![portfolio](public/readme-screenshots/projects.png)
-![experience](public/readme-screenshots/experience.png)
-![contact](public/readme-screenshots/contact.png)
-
-</details>
 
 ## Installation
 
