@@ -9,18 +9,18 @@ const projectsData = [
     githubLink: 'https://github.com/kyoriku/stellar-blade-guide',
     keyTechnologies: ['TypeScript', 'React', 'FastAPI', 'PostgreSQL'],
     technologies: ['TypeScript', 'React', 'Vite', 'Tailwind CSS', 'TanStack Query', 'React Router', 'Python', 'FastAPI', 'Uvicorn', 'Pydantic', 'slowapi', 'httpx', 'Argon2', 'OAuth2', 'Pillow', 'boto3', 'SQLAlchemy', 'asyncpg', 'PostgreSQL', 'Redis', 'Vitest', 'Playwright', 'pytest', 'uv', 'ESLint', 'Docker', 'Railway', 'Cloudflare', 'Cloudflare R2', 'GitHub Actions', 'OpenAI', 'Resend', 'Cloudinary'],
-    shortDescription: 'Stellar Blade game guide: 1,078 collectibles, 95 walkthrough pages, 2,800+ screenshots, Postgres search, edge-cached API.',
-    description: `An unofficial guide to Stellar Blade: 1,078 collectibles across 21 types, 95 walkthrough pages (main story, side quests, Bulletin Board requests, the NieR and NIKKE DLC, and fishing) and 2,800+ original PS5 screenshots, with written directions and a screenshot for every collectible. Google web search sent it almost 6,000 clicks in the last 30 days, and its top eight queries average positions 1.6 to 7.4 over three months. Search covers collectibles, walkthrough sections, levels and type pages and tolerates typos, collectibles filter by game cycle (NG, NG+, NG++, DLC), and progress tracking works without an account and merges into one on sign-in.
+    shortDescription: 'Stellar Blade game guide: 1,086 collectibles, 95 walkthrough pages, 2,800+ screenshots, Postgres search, edge-cached API.',
+    description: `An unofficial guide to Stellar Blade: 1,086 collectibles across 21 types, 95 walkthrough pages (main story, side quests, Bulletin Board requests, the NieR and NIKKE DLC, and fishing) and 2,800+ original PS5 screenshots, with written directions and a screenshot for every collectible. Google web search sent it over 6,000 clicks in the 28 days to December 6, 2026, and its top eight queries average positions 1.9 to 6.3. Search covers collectibles, walkthrough sections, levels and type pages and tolerates typos, collectibles filter by game cycle (NG, NG+, NG++, DLC), and progress tracking works without an account and merges into one on sign-in.
 
-Live since November 2025 on a FastAPI and PostgreSQL stack that replaced a MERN build once the data proved relational. It runs as one Docker service on Railway’s Hobby plan behind Cloudflare Pro, with FastAPI serving both the API and the built React app, and Railway-hosted PostgreSQL and Redis that take no public connections. Content is versioned as JSON in its own repository and reaches production through a content pipeline that commits each content type in one transaction and purges only the edge URLs that changed, so API responses stay cached in Redis and at Cloudflare’s edge for up to 30 days. Tested by 1,899 pytest, 222 Vitest and 192 Playwright end-to-end tests.`,
+Live since November 2025 on a FastAPI and PostgreSQL stack that replaced a MERN build once the data proved relational. It runs as one Docker service on Railway’s $5 Hobby plan behind Cloudflare Pro, with FastAPI serving both the API and the built React app, and Railway-hosted PostgreSQL and Redis that take no public connections. Content is versioned as JSON in its own repository and reaches production through a content pipeline that commits each content type in one transaction and purges the edge URLs that changed, so unchanged API responses stay cached at Cloudflare’s edge for up to 30 days. Tested by 2,914 pytest, 637 Vitest and 1,218 Playwright end-to-end tests.`,
     highlights: [
-      'Content pipeline from versioned JSON: each content type commits in one transaction, and change detection limits each Cloudflare purge to the API URLs that changed, a median 10 of about 130 across 27 deploys',
+      'Content pipeline from versioned JSON: each content type commits in one transaction, and change detection narrows the Cloudflare purge to the API URLs that changed, a median 12 of about 130 across 34 narrowed purges',
       'Every purge is recorded before COMMIT and stays owed until one succeeds; any doubt widens it to every API URL, and Redis must answer before COMMIT and is cleared after it',
-      'Images are pre-generated WebP on Cloudflare R2, five sizes each with srcSet matched to the layout at each breakpoint; a changed image gets a new key, so content deploys never purge the image cache, and deletes pass a two-stage gate',
+      'Images are pre-generated WebP on Cloudflare R2, five sizes each (seven for the home hero), with srcSet matched to the layout at each breakpoint; a changed image gets a new key, so content deploys never purge the image cache, and deletes pass a two-stage gate',
       'Typo-tolerant search over collectibles, walkthrough sections, levels and type pages: one ranked PostgreSQL query over stored, weighted tsvector columns and pg_trgm, plus an edit-distance fallback, checked against a 4,804-query baseline',
       'Google and Discord OAuth bind a single-use state to an HttpOnly cookie and a 10-minute Redis record against login CSRF, and link accounts only on a provider-verified email, never into an account with a password',
-      'The origin answers only Cloudflare traffic, through a secret header that a Railway Edge Rule and the app both require; PostgreSQL and Redis take no public connections, and content deploys reach them over SSH tunnels',
-      "Workers stay responsive under hostile URLs and Redis stalls: the bot filter’s path check is linear-time, capped at 512 characters and held by a subprocess-timeout test, and Redis connects and reads time out after 2 seconds, falling back to memory for rate limits and to PostgreSQL for cache reads",
+      'The origin requires a secret header only Cloudflare adds, and the app checks it in constant time; PostgreSQL and Redis take no public connections, and content deploys reach them over SSH tunnels',
+      'Workers stay responsive under hostile URLs and Redis stalls: the bot filter’s path check is linear-time, capped at 512 characters and held by a subprocess-timeout test, and Redis connects and reads time out after 2 seconds, falling back to memory for rate limits and to PostgreSQL for cache reads',
       'User-submitted avatar URLs are fetched once (https only, every redirect hop checked against private, loopback and metadata ranges, a 10 MB cap enforced mid-stream), so OpenAI moderates the exact bytes uploaded',
       'FastAPI splices per-route titles, descriptions and Open Graph tags into the built React shell, from one JSON file the client also imports and from database rows for walkthroughs, so link previews and non-JS crawlers get real heads without SSR',
     ],
@@ -35,59 +35,61 @@ Live since November 2025 on a FastAPI and PostgreSQL stack that replaced a MERN 
     shortDescription: 'Daily guessing game for Clair Obscur: Expedition 33. Four modes, 400-entry roster, server-side answers, CI-gated deploys.',
     description: `Daily guessing game for Clair Obscur: Expedition 33, live at expedition33dle.com since August 2026. Four modes (Classic, Pictos, Weapons, Bosses) compare each guess against a hidden daily answer across six to eight typed attributes with match, partial, and directional feedback, over a hand-curated 400-entry roster. The answer never leaves the server before the game ends: each day’s puzzle is a pure function of the date, the roster, and a frozen seed, the daily endpoint carries no answer field, and the reveal endpoint requires server-validated proof of a win or a spent guess cap, so the answer cannot be pulled from the network tab.
 
-Runs as a single Docker service on Railway behind Cloudflare, with deploys gated on 264 tests and a healthcheck cutover; predeploy applies Alembic migrations and a count-and-prune-guarded seed. A scheduling fingerprint asserted at import makes any change that would reshuffle past answers fail the healthcheck, holding the previous release live. Operations are part of the project: deploy failures diagnosed from container logs, WAF and rate-limit rules written from observed scanner traffic, over 60% of requests blocked or challenged at the edge, pure-ASGI security headers, injection-escaped access logging with real client IPs, and a deploy runbook with a false-signals triage table.`,
+Runs as a single non-root Docker service on Railway behind Cloudflare, with deploys gated on 282 tests and a healthcheck cutover; predeploy applies Alembic migrations and a count-and-prune-guarded seed. A scheduling fingerprint asserted at import makes any change that would reshuffle past answers fail the healthcheck, holding the previous release live. Operations are part of the project: deploy failures and a stale-connection incident diagnosed from production logs, WAF and rate-limit rules written from observed scanner traffic, over 60% of requests blocked or challenged at the edge, pure-ASGI security headers, injection-escaped access logging with real client IPs, and a deploy runbook with a false-signals triage table.`,
     highlights: [
       'Daily answers derived server-side as a pure function of date, roster, and seed; never sent to the client until a server-validated win or loss',
       'Import-time scheduling fingerprint guard: a deploy that would reshuffle past answers fails the healthcheck and the previous release stays live',
       'Cloudflare WAF and rate-limit rules written from observed scanner traffic; over 60% of requests blocked or challenged at the edge',
       'Four modes on one generic typed rendering core; a grid column referencing a missing feedback field fails compilation',
       'UI tests query only by ARIA role and accessible name (133 role queries, zero test ids); Lighthouse desktop: Accessibility 100, Performance 96, Best Practices 100, SEO 100',
-      'CI-gated deploys: 264 tests block the release; predeploy runs Alembic migrations and a count-and-prune-guarded seed',
+      'CI-gated deploys: 282 tests block the release; predeploy runs Alembic migrations and a count-and-prune-guarded seed',
       'Pure-ASGI middleware for security headers and injection-escaped access logging with real client IPs via CF-Connecting-IP',
-      'Four production deploy failures diagnosed from container logs and fixed in the pipeline, each named in its commit message',
-      "Long-open tabs roll over cleanly at UTC midnight: a timer plus a visibilitychange refetch remounts the game by puzzle number, re-deriving state from storage so guesses never score against the next day’s answer",
+      'Production failures diagnosed from logs and fixed at the root: four deploy-pipeline failures and a stale pooled database connection, each named in its commit message',
+      'Deploy runbook with a false-signals table: six production symptoms, each with the actual cause and an authoritative verification command',
     ],
   },
   {
     title: 'StackNova',
     image: '/images/stacknova-2.webp',
     deployedLink: 'https://stacknova.ca',
-    githubLink: 'https://github.com/kyoriku/stacknova',
-    keyTechnologies: ['JavaScript', 'React', 'Node.js', 'MySQL'],
-    technologies: ['JavaScript', 'React', 'Tailwind CSS', 'TanStack Query', 'Node.js', 'Express', 'Sequelize', 'MySQL', 'Redis', 'bcrypt', 'OAuth2', 'Helmet', 'DOMPurify', 'k6'],
-    shortDescription: 'Q&A platform for developers. Markdown editor, syntax highlighting, user auth. Redis caching cut query times by 70%.',
-    description: `Developer Q&A platform where users post questions and answers with Markdown formatting and code syntax highlighting. Includes search by title, content, author, date, or comments, pagination, and user profiles with activity tracking.
+    githubLink: 'https://github.com/kyoriku/stack-nova',
+    keyTechnologies: ['JavaScript', 'React', 'Node.js', 'PostgreSQL'],
+    technologies: ['JavaScript', 'React', 'Vite', 'Tailwind CSS', 'TanStack Query', 'React Router', 'react-markdown', 'Node.js', 'Express', 'Sequelize', 'PostgreSQL', 'Redis', 'express-session', 'Passport', 'OAuth2', 'bcrypt', 'express-rate-limit', 'Helmet', 'sanitize-html', 'k6', 'Railway'],
+    shortDescription: 'Developer Q&A platform. Markdown posts, Google sign-in, Redis sessions and caching, load-tested with k6.',
+    description: `Developer Q&A platform where people post questions and answers in Markdown with syntax-highlighted code, comment, search by title, content, author or date, and see each other’s activity on profile pages. Live at stacknova.ca since April 2025.
 
-HTTP-only cookie authentication with Google OAuth, bcrypt password hashing, Redis-backed sessions, and input sanitization for XSS prevention. Multi-tier caching with Redis server-side and TanStack Query client-side. Load tested with k6 at 50 concurrent users.`,
+Built on Express and PostgreSQL with Redis for sessions, response caching and rate limiting. Sign-in is email and password (bcrypt) or Google OAuth, with sessions in HTTP-only, SameSite=Strict cookies regenerated at every login. A k6 load test at 30 concurrent users exposed slug collisions between simultaneous posts, and retries on the unique constraint took post creation from 92% to 100% success. In December 2026 the production database moved from MySQL to PostgreSQL to cut hosting costs, copied in one transaction and verified row by row against the source.`,
     highlights: [
-      'HTTP-only cookie auth with Google OAuth',
-      'Markdown support with syntax highlighting',
-      'Redis caching: 70% faster query times',
-      'Multi-tier Redis + TanStack Query caching',
-      'Search by title, content, author, date, or comments',
-      'Input sanitization for XSS prevention',
-      'Light/dark mode',
-    ]
+      'k6 load test (30 virtual users, 7,492 requests) traced 8% of post-creation failures to slug collisions; unique-constraint retries took success from 92% to 100%',
+      'MySQL to PostgreSQL migration of the live database, with pre-checks for case collisions and orphaned rows, one transaction, and every row and timestamp verified',
+      'Sessions in Redis behind HTTP-only, SameSite=Strict cookies, regenerated at every login, with Google OAuth and bcrypt password sign-in',
+      'Rate limits in Redis keyed to each client’s real IP behind Railway’s CDN, failing open when Redis is down',
+      'Server-side Markdown sanitizing that escapes HTML outside code, quotes and links',
+      'Link previews and crawlers get per-page titles and Open Graph tags injected by Express into the React shell, with real 404s for unknown posts',
+      'Light and dark themes, lazy-loaded routes, draft autosave, and a loading skeleton matched to real rows so the feed never shifts',
+    ],
   },
   {
     title: 'Invoice Automation',
     image: '/images/invoice-automation.webp',
     deployedLink: '',
     githubLink: 'https://github.com/kyoriku/invoice-automation',
-    keyTechnologies: ['Python', 'Gmail API', 'Sheets', 'OAuth2'],
-    technologies: ['Python', 'Gmail IMAP/SMTP', 'Google Sheets API', 'Google Drive API', 'OAuth2', 'BeautifulSoup4', 'JSON', 'PDF Generation', 'Excel Export'],
-    shortDescription: 'Python CLI that parses work schedule emails, tracks pay periods, generates invoices with HST. Reduced invoicing time by 80%.',
-    description: `Python CLI tool that automates bi-weekly invoice generation for contract work, replacing a manual process of copying shifts, calculating hours, updating spreadsheets, and sending emails.
+    keyTechnologies: ['Python', 'IMAP/SMTP', 'Google Sheets API', 'OAuth2'],
+    technologies: ['Python', 'IMAP', 'SMTP', 'Google Sheets API', 'Google Drive API', 'OAuth2', 'python-dotenv', 'Requests', 'JSON'],
+    shortDescription: 'Python CLI that turns schedule emails into bi-weekly invoices. Over 80% less invoicing time, 40 invoices.',
+    description: `Python CLI that turns my weekly Homebase schedule emails into bi-weekly contractor invoices, replacing a manual process of copying shifts, calculating hours and HST, filling a spreadsheet, exporting it and emailing it. I’ve used it for every invoice since June 2025: 40 so far, across 18 months of pay periods including holidays, and it cut the time each one takes by over 80%.
 
-Connects to Gmail via IMAP to parse schedule emails using a dual parsing strategy: regex for the legacy format and BeautifulSoup4 for the current HTML format with automatic fallback. Extracts shifts with duplicate detection, calculates hours and HST, and generates invoices using the Google Sheets API with template copying via Google Drive. Delivers invoices via SMTP with PDF and Excel attachments.`,
+It reads unread schedule emails over IMAP, oldest first, parses shifts from the email’s visible text so plain-text, older HTML and Homebase’s 2026 redesign all work, and files each shift into its pay period. Once both weeks are in and the last shift has ended, it shows the shifts for review and editing, copies a Google Sheets template through the Drive API, fills it in one batch update, exports PDF and Excel, and emails both over SMTP after confirmation. Because it holds my billing history, data safety comes first: atomic writes, a hard stop on any unreadable data file, cent-exact Decimal totals, and emails marked read only after their shifts are saved. Covered by 19 tests against fake IMAP, Drive and Sheets clients.`,
     highlights: [
-      'Dual parsing strategy: regex for legacy format, BeautifulSoup4 for current HTML format with automatic fallback',
-      'Duplicate shift detection',
-      'Google Sheets API for invoice generation',
-      'OAuth2 authentication',
-      'PDF/Excel export and SMTP delivery',
-      'Interactive CLI with shift review before sending',
-    ]
+      'In real use: 40 bi-weekly invoices since June 2025, including holidays, with invoicing time cut by over 80%',
+      'Atomic JSON writes (temp file, fsync, replace), and an unreadable data file stops the script instead of being overwritten',
+      'Cent-exact Decimal totals with half-up rounding, shared by the invoice, review screen and tax summary; unreadable times block the invoice instead of billing a default',
+      'Emails fetched without marking them read and marked read only once their shifts are saved; each week counts once, by its Monday, so re-sent schedules are safe',
+      'Parser reads the email’s visible text rather than its markup, so plain-text, legacy HTML and the 2026 redesign share one path',
+      'Shift review and editing before every invoice, with confirmation before anything is emailed',
+      'Google Sheets template copied via the Drive API, filled in one batchUpdate, exported to PDF and Excel',
+      '19 tests with fake IMAP, Drive and Sheets clients and a pinned clock; real data files are never touched',
+    ],
   },
 ];
 
@@ -98,15 +100,16 @@ const workExperienceData = [
     company: 'Instacart (Caper AI)',
     location: 'Burlington, ON',
     period: 'June 2025 – Present',
-    summary: "Bridge between field hardware and software teams for Instacart’s Caper smart carts, which run on NVIDIA Jetson edge AI hardware: building Python and Bash tools for on-site operations, debugging failures across Android, Linux, and Kubernetes, and testing internal tooling on live carts before release.",
+    summary: "Bridge between the warehouse and the software teams for Instacart’s Caper smart carts, which run Android tablets and NVIDIA Jetson AI boxes: provisioning and replacing carts for stores, diagnosing failures across Android, Linux and the network, building tools for warehouse operations, and testing internal tooling on live carts before release.",
     responsibilities: [
-      "Built a Python tool that has run 1,000+ smart carts through an internal CLI pipeline in parallel, resumable batches of up to 100 instead of one half-hour run at a time. It validates each barcode scan as it happens, checks every IP against its serial with a read-only probe before anything runs, and stops after repeated failures. End-to-end tests run it against a fake CLI.",
-      "Root-caused refurbished-cart failures in the CLI pipeline, from a missing agent behind most of them to a Kubernetes deployment the pipeline deleted but never restored. Recovered affected carts with the CLI’s own diagnostics in the meantime, and as fixes shipped, completion more than doubled.",
-      "Partnered with the CLI pipeline’s developers through 20+ release candidates, testing on 175+ live carts and reporting defects with JSON logs and repro steps that led to 10+ fixes, each verified on hardware.",
-      "As the only on-site technical resource since February 2026, owned 200+ field device replacements across dozens of stores end to end, stopping units marked complete from shipping while still mid-update or stuck syncing.",
-      "Prepared 100+ smart carts for production deployment by running multi-device Bash scripts over ADB and SSH to install APKs, load Docker images, and configure embedded Android and Linux (NVIDIA Jetson) systems.",
-      "Isolated a cart battery-reading fault to firmware rather than hardware by cross-testing batteries across carts, routing the fix to the right team.",
-      "Trained the team’s first backup technician on replacement workflows to cover during an absence."
+      "Built a verified wipe for the AI boxes retired with the carts: it erases each module and board over Wi-Fi inside the cart, reads back every byte, runs carts in parallel, and records a certificate per module. 300 boxes wiped; a 10-cart batch came out clean on the first pass in about 20 minutes.",
+      "Tested 18 release candidates of an internal CLI reset pipeline on 187 live carts from May to October 2026, reporting 30+ defects with run logs and confirming 10+ fixes on hardware. Wrote the summary by cart type that the software team accepted as the evidence to adopt it for all outbound carts.",
+      "Measured that pipeline on 57 refurbished-cart runs and categorized every failure: completion rose from about 12% to 40% after a configuration fix, and a disabled device agent caused 65% of the rest. Traced two step-order bugs, including a cleanup step that removed a Kubernetes deployment without restoring it; both fixes shipped, and 4 previously failing carts passed.",
+      "As the warehouse’s only technician on the software side from spring 2026, ran 180+ field device replacements (153 top unit and 32 cart swaps) for 73 stores end to end, catching units marked ready that were still mid-update or stuck syncing before they shipped.",
+      "Provisioned about 500 carts for 26 new store deployments, and got the first failure-free store run (30 of 30 carts) by switching to batches of 5 until a provisioning timeout was fixed.",
+      "Traced 26 carts failing sensor setup in one store order to two production calibration changes within an hour, then found the recovery steps after the rollback; the blocker was mitigated in about two hours and reviewed as a SEV2 incident.",
+      "Trialled a new battery tester on 24 of about 980 batteries waiting to be tested, caught 3 false passes (each confirmed on 3 carts), and recommended fixing the tool before scaling.",
+      "Trained a new technician from August 2026, and wrote the team’s guides for the reset pipeline, the provisioning tools and two cart repairs."
     ],
     technologies: ['Python', 'Bash', 'ADB', 'SSH', 'Docker', 'Kubernetes', 'Android', 'Linux', 'NVIDIA Jetson'],
   }
@@ -115,7 +118,7 @@ const workExperienceData = [
 const skillsData = {
   languages: ['JavaScript', 'TypeScript', 'Python', 'HTML', 'CSS', 'SQL'],
   frameworks: ['React', 'Tailwind CSS', 'FastAPI', 'SQLAlchemy', 'Node.js', 'Express'],
-  databases: ['PostgreSQL', 'MySQL', 'Redis'],
+  databases: ['PostgreSQL', 'Redis'],
   tools: ['Git', 'Docker', 'Kubernetes', 'Cloudflare', 'Sentry', 'Linux', 'pytest', 'Vitest']
 };
 
