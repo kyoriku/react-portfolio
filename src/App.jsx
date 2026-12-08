@@ -50,7 +50,7 @@ Runs as a single Docker service on Railway behind Cloudflare, with deploys gated
   },
   {
     title: 'StackNova',
-    image: '/images/stacknova.webp',
+    image: '/images/stacknova-2.webp',
     deployedLink: 'https://stacknova.ca',
     githubLink: 'https://github.com/kyoriku/stacknova',
     keyTechnologies: ['JavaScript', 'React', 'Node.js', 'MySQL'],
