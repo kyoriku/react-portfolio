@@ -346,8 +346,6 @@ const HeroSection = () => {
                 Software developer building secure, performant web applications with React, TypeScript, Python, and PostgreSQL.
               </p>
 
-              <p className="text-sm text-ink-muted">TypeScript, React, Python, FastAPI, PostgreSQL</p>
-
               <div className="flex flex-wrap gap-3 print:hidden">
                 <button onClick={() => scrollToSection('projects')} className={primaryButton}>
                   View projects
