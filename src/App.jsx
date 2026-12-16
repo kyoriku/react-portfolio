@@ -88,7 +88,7 @@ It reads unread schedule emails over IMAP, oldest first, parses shifts from the 
       'Parser reads the email’s visible text rather than its markup, so plain-text, legacy HTML and the 2026 redesign share one path',
       'Shift review and editing before every invoice, with confirmation before anything is emailed',
       'Google Sheets template copied via the Drive API, filled in one batchUpdate, exported to PDF and Excel',
-      '19 tests with fake IMAP, Drive and Sheets clients and a pinned clock; real data files are never touched',
+      '20 tests with fake IMAP, Drive and Sheets clients and a pinned clock; real data files are never touched',
     ],
   },
 ];
